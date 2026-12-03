@@ -1,0 +1,182 @@
+# ========================================
+# Model Settings
+# ========================================
+
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+plan_mode_reasoning_effort = "high"
+service_tier = "default"
+
+# ========================================
+# Approval Settings
+# ========================================
+
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+# ========================================
+# Sandbox Settings
+# ========================================
+
+sandbox_mode = "workspace-write"
+
+
+notify = [ "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
+[sandbox_workspace_write]
+network_access = true
+
+[plugins."game-studio@openai-curated"]
+enabled = true
+
+[plugins."github@openai-curated"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."chrome@openai-bundled"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."unity@unity-agent-plugin"]
+enabled = true
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = '\\?\C:\Users\user\.codex\.tmp\bundled-marketplaces\openai-bundled'
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = '\\?\C:\Users\user\.cache\codex-runtimes\codex-primary-runtime\plugins\openai-primary-runtime'
+
+[marketplaces.unity-agent-plugin]
+source_type = "git"
+source = "https://github.com/Unity-Technologies/unity-agent-plugin.git"
+
+[features]
+js_repl = false
+
+[projects.'d:\dev\github\unity_class\testcodex']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\tennisdraw']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\3dshooting_multi']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\universalbootstrapflow']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\lecturenetwork']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\c_class']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\testjoystick2d']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\testjoystick3d']
+trust_level = "trusted"
+
+[projects.'c:\users\user\onedrive\문서\new project']
+trust_level = "trusted"
+
+[projects.'d:\unity\kjb']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\logviewer']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\lectureinventory']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\lecturesqllite']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\unity_class\lecturecodex3d']
+trust_level = "trusted"
+
+[projects.'d:\dev\github\streamdownloader']
+trust_level = "trusted"
+
+[tui.model_availability_nux]
+"gpt-5.5" = 3
+"gpt-5.6-sol" = 1
+
+[windows]
+sandbox = "elevated"
+
+[desktop]
+conversationDetailMode = "STEPS_COMMANDS"
+selected-avatar-id = "fireball"
+migratedFollowUpQueueToSteer = true
+
+[shell_environment_policy.set]
+NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "7ed52dae165c3bc22b6d24f282e2c1fbc87f6949fbbe037767a7418d8f517f01,d0b55a8f9e8e7e9c88421416ea4ce9542c302abf43aa7fc871be4553ea70dd26"
+
+[mcp_servers.unity]
+command = "C:\\Users\\user\\AppData\\Local\\Unity\\bin\\unity.exe"
+args = ["mcp"]
+
+[mcp_servers.node_repl]
+args = []
+command = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe'
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_WINDOWS_REGISTERED_CORE"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+NODE_REPL_NODE_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe'
+NODE_REPL_TRUSTED_CODE_PATHS = 'C:\Users\user\.codex;C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+CODEX_HOME = 'C:\Users\user\.codex'
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/Users/user/.codex/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_NATIVE_PIPE = "1"
+SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-e93f1e21-63ad-4d39-8cc4-466ddd9769ed'
+CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
+NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+
+[features.network_proxy]
+enabled = true
+allow_local_binding = false
+
+[features.network_proxy.domains]
+localhost = "allow"
+"127.0.0.1" = "allow"
+"::1" = "allow"
