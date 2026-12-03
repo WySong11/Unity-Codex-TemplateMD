@@ -21,7 +21,7 @@
 | [PROJECT_RULES.md](MD/PROJECT_RULES.md) | 실제 Unity 구현·수정·실행·검증 전, 프로젝트 전환 시 재확인 | 프로젝트 고유 기술 스택·설계·UI·입력·빌드 선택과 금지·예외 사항 |
 | [HISTORY.md](MD/HISTORY.md) | 실제 프로젝트 파일 변경 또는 명시적인 이력 작성 요청 | 기록 대상, HTML 및 인덱스, 상태와 후처리 |
 | [FILE.md](MD/FILE.md) | 파일 생성·수정 | 인코딩, 줄바꿈, 수정 파일의 점진적 형식 통일과 검증 |
-| [GIT.md](MD/GIT.md) | Git 저장소에서 파일 변경 | 기존 변경 보존, stage, 자동 commit/push 조건 및 실패 처리 |
+| [GIT.md](MD/GIT.md) | Git 저장소에서 파일 변경 | 기존 변경 보존, 7.2절 대용량·LFS 검사, stage, 자동 commit/push 조건 및 실패 처리 |
 | [UNITY_CS_CODING_RULES.md](MD/UNITY_CS_CODING_RULES.md) | Unity C# 생성·수정·리팩터링·리뷰 | C# 구조, 직렬화, 생명주기, 검증 |
 | [UNITY_ASSEMBLY_RULES.md](MD/UNITY_ASSEMBLY_RULES.md) | asmdef·asmref 생성·수정, 모듈 재구성 | 도입 기준, 의존성·GUID·Editor·Tests 검증 |
 | [UNITY_ASSET_RULES.md](MD/UNITY_ASSET_RULES.md) | Unity 에셋 생성·수정·이동·삭제 | .meta와 GUID, 씬·프리팹, 임포트 설정 및 참조 보존 |
@@ -106,6 +106,8 @@ PROJECT_RULES.md가 누락되었거나 핵심 항목이 미정이면 그 사실�
 - 비밀번호, API 키, 토큰과 개인정보를 코드·로그·작업 기록에 노출하지 않는다.
 - **신규 생성 파일 및 실제 내용을 수정하는 기존 일반 텍스트 파일**은 MD/FILE.md의 유형별 목표 형식으로 저장한다. C#(`.cs`)은 UTF-8 with BOM + LF, Markdown·JSON·UXML·USS·Shader 및 일반 소스·설정 파일은 UTF-8 without BOM + LF, Windows Batch(`.bat`, `.cmd`)는 UTF-8 without BOM 기본 + CRLF를 적용한다.
 - 기존 파일의 내용을 수정했을 때 해당 파일의 이전 인코딩·BOM·줄바꿈이 목표 형식과 다르면 **그 수정 파일만 점진적으로 정규화**한다. 형식 변경으로 Git diff가 커질 수 있으므로 실제 코드 변경·한글 손상·불필요한 부수 변경 여부를 확인한다. 수정하지 않은 파일과 Unity/외부 도구가 생성·관리하는 파일은 변환하지 않는다. `.editorconfig`·`.gitattributes` 또는 필수 도구 형식이 충돌하면 임의로 무시·덮어쓰지 않고 영향을 받는 파일의 변환을 보류하여 보고한다. 수정 파일의 정규화는 같은 작업·커밋에 포함할 수 있지만, 저장소 전체 일괄 변환은 별도 요청·별도 커밋으로 관리한다.
+
+대용량 SDK·DLL·압축 파일을 포함하는 Git 작업은 [GIT.md 7.2절](MD/GIT.md)의 크기·LFS·안전한 작업 분리 규칙과 11.2절의 미전송 전체 객체 검사를 따른다. 자동 LFS 도입·이력 재작성·강제 Push로 크기 제한을 우회하지 않는다.
 
 ## 6. 기록 및 Git 처리
 
