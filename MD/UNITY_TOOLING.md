@@ -56,6 +56,18 @@ Get-Command codex -All -ErrorAction SilentlyContinue
 - codex 실행 파일이 없더라도 IDE 확장이 없는 것은 아니다. 공식 Plugin 및 MCP 설정은 IDE의 실제 실행 환경에서 확인하며, CLI 검증 불가는 별도로 보고한다.
 - 이 문서는 도구 점검 지침이다. Unity 공식 Codex Plugin의 신규 설치 또는 재설치는 `AGENTS.md` 3절에 따라 별도 사용자 요청·승인이 필요하며, 사전 점검을 계기로 자동 설치하지 않는다.
 
+### 3.1. Unity CLI 1.2.0 통합 진단 (`preflight`)
+
+CLI 버전을 확인한 후 1.2.0 이상에서 `unity preflight`로 로그인 계정·조직·라이선스·설치된 Editor·Editor 약관 상태를 **읽기 전용**으로 확인할 수 있다. CLI 업데이트와 별도로 인증·라이선스 설정을 임의로 변경하지 않는다.
+
+```powershell
+unity preflight
+```
+
+- **종료 0**은 섹션 조회가 완료됐다는 뜻이다. 로그아웃·라이선스 누락도 정상 조회 결과일 수 있으므로 각 섹션의 실제 상태를 평가한다.
+- **종료 19**는 일부 섹션 조회 실패, **종료 6**은 모든 섹션 조회 실패이다. 조회 가능한 결과를 유지하면서 미확인 항목은 개별 상태 명령으로 확인한다.
+- 계정·조직·라이선스 정보가 담긴 출력은 민감할 수 있으므로 로그·History·Git에 원문을 자동 저장하지 않는다.
+
 ## 4. Unity CLI 최신 확인 및 업데이트
 
 현재 실행 파일의 버전과 채널을 확인한다. 지원되는 경우 `unity diagnose update --format json`으로 설치 방식과 업데이트 명령도 확인한다.
@@ -137,6 +149,15 @@ Unity CLI `1.0.0`부터 Editor MCP 등록에 `--tool-groups`가 추가된다. �
 
 Unity CLI `1.0.1`부터 MCP 서버 실행 인수인 `--tools`와 `--exclude-tools`는 `editor_playmode` 같은 Editor 명령 그룹 이름에도 적용된다. 그룹 이름을 지정하면 그 안의 모든 명령이 허용되거나 제외된다. 필터는 Codex MCP 서버의 `args`에 설정한다. `--exclude-tools`는 허용 목록보다 나중에 적용되며, `"*status*"`처럼 넓은 패턴은 연결 진단용 `unity-cli-status`도 숨길 수 있다. 기존 필터가 있다면 업데이트 후 실제 MCP 도구 목록에서 허용·제외 범위와 진단 도구를 확인한다.
 
+Unity CLI 1.2.0부터 `unity command`·`unity run --command`의 구형 평면 명령(`editor_status` 등)은 폐기 예정 경고를 낸다. Pipeline이 지원할 경우 `editor status`처럼 **그룹+명령** 형태를 사용한다. 구형 이름은 당장은 작동하지만 다음 Major 버전에서 중단될 예정이다. Pipeline 0.9 미만은 구형 형태만 지원하므로 버전 호환성을 확인한다.
+
+```powershell
+unity command --project-path "$UnityProjectRoot" editor status
+```
+
+- 경고는 표준 오류(stderr)에 실행당 한 번 표시되며 구조화 JSON/NDJSON 출력에서는 `warnings`로 나타날 수 있다. 경고만으로 모든 명령을 실패 처리하지 않는다.
+- 선택적인 CI 검증에서는 `UNITY_CLI_DEPRECATIONS=error`로 폐기 예정 명령·옵션·값·환경변수를 종료 `2` / `DEPRECATED_USAGE`로 사전 감지할 수 있다. 실행 도중 발견한 일부 경고는 실패하지 않을 수 있다. 로컬 전체에 전역 강제하지 않는다.
+
 주의: 공식 configure 명령은 Codex의 네트워크 관련 설정도 조정할 수 있다. dry-run 및 적용 전후 차이를 검토하고, 불필요한 권한 확대나 승인 정책 변경은 하지 않는다. 환경 정책이 해당 변경을 금지하면 우회하지 말고 정확히 보고한다.
 
 등록 후 다시 `codex mcp list`로 확인하고 IDE의 MCP 재시작 기능을 사용한다. 실제 MCP 도구 목록을 불러오고, 제공되는 읽기 전용 조회 도구를 한 번 호출한다. 등록만 확인했으면 “등록 완료 / 연결 미확인”으로 구분한다. 꺼짐 또는 권한 철회 상태를 누락으로 취급해 자동 재활성화하지 않는다.
@@ -206,15 +227,16 @@ unity command --detail full --project-path "$UnityProjectRoot" --format json
 |---|---|---|
 | `0` | 성공 | 실제 명령 결과도 확인하고 진행 |
 | `1` | 일반 오류·설정 쓰기 실패 가능 | `unity mcp configure` 실패 시 형식·오류 메시지 확인 |
-| `2` | `INVALID_COMMAND_ARGS` 등 | 잘못된 인수, MCP client/--local 설정 오류, PAC 프록시 인수·환경변수 확인 |
+| `2` | `INVALID_COMMAND_ARGS`, `DEPRECATED_USAGE` 등 | 잘못된 인수·설정 오류 또는 CI의 폐기 예정 명령·옵션·값·환경변수를 확인하고 권장 대체 형태로 변경 |
 | `4` | `VCS_TOKEN_REQUIRED` 등 명령별 오류 | `--git-token-from-stdin` 빈 입력인지 확인, 저장된 로그인으로 대체하지 않음 |
-| `6` | `EDITOR_CONNECTION_LOST`, `PIPELINE_EDITOR_UNSUPPORTED` 등 | Editor 연결 손실 시 명령이 수행됐을 수도 있으므로 상태 확인. Pipeline 비호환 Editor 버전이면 설치 중단 |
-| `7` | `NETWORK_UNREACHABLE` | 오프라인·DNS·프록시·서비스 접근 확인 (온라인 조회/업데이트 명령 등) |
+| `6` | `EDITOR_CONNECTION_LOST`, `PIPELINE_EDITOR_UNSUPPORTED`, `AUTOMATION_SERVER_ERROR` 등 | Editor 명령 실행 여부를 확인한 후 재시도. Pipeline 호환성 검사. CLI 1.2.0 Cloud Build·Automation HTTP 5xx는 오류 이름을 확인해 재시도 범위 판단 |
+| `7` | `NETWORK_UNREACHABLE` 등 | 네트워크·타임아웃·HTTP 408/429 확인. CLI 1.2.0 Cloud Build·Automation의 HTTP 5xx는 종료 `6`으로 별도 분류 |
 | `11` | `NOT_FOUND`, `EDITOR_NOT_INSTALLED` 등 | 프로젝트·Editor·패키지·템플릿 등 경로와 리소스 존재 확인 |
 | `12` | `EDITOR_NOT_RUNNING` | 프로젝트·인스턴스·포트와 실행 중인 Editor 연결 확인 (`data.candidates` 제공 시 조회) |
 | `14` | `EDITOR_TIMEOUT` 등 | 일반 제한 시간 초과 확인. 1.1.0의 모달 대화상자 차단은 종료 `18`로 구분 |
 | `17` | `UNAVAILABLE` | Editor 로딩·컴파일·리로드·Safe Mode·과도한 동시 명령 종료 확인 |
 | `18` | `AWAITING_INPUT`, `EDITOR_BLOCKED_BY_DIALOG`, `PROJECTS_CLOSE_BLOCKED_BY_DIALOG` | 실제 대화상자 확인·처리 후 재시도. 임의 `--force` 종료 금지 |
+| `19` | `unity preflight` 일부 조회 실패 | 읽힌 진단 항목과 누락된 항목을 구분하고 필요한 개별 상태 확인 |
 
 - 종료 코드는 **실패한 명령, CLI 버전, 실제 오류 메시지**와 함께 해석한다.
 - 1.1.0에서 `unity command`가 Editor의 리로드 중 응답 전에 연결을 닫으면 `EDITOR_CONNECTION_LOST`(종료 코드 `6`)가 반환될 수 있다. 명령이 **이미 실행됐을 수 있으므로** 상태 확인 없이 반복 실행하지 않는다. 모달 대화상자에 가로막힌 시간 초과는 종료 코드 `14`가 아니라 `18`로 구분한다.
@@ -238,6 +260,8 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 - `unity pipeline install`·`unity pipeline upgrade`의 성공 결과를 TSV로 읽는 경우 헤더와 레이블이 붙은 key/value 행을 기준으로 파서를 검증한다.
 - 자동화에서는 명령마다 `--format json` 또는 `--format ndjson`을 명시하고 결과 형식에 맞게 읽는다. Unity CLI `1.0.1`부터 `unity version --format tsv`와 `unity upgrade --check --format tsv` 등은 `key`·`value` 헤더가 있는 표를 반환한다. 단일 버전 문자열이 필요하면 `unity --format human --version`을 사용한다.
 - Unity CLI `1.0.1`부터 `unity logs --format ndjson`의 마지막 `result`는 `data`에 페이지 정보 `total`, `nextPage`, `partial`을 반환한다. `unity commands --format json` 및 NDJSON의 각 명령에는 전체 명령 경로를 나타내는 `path`가 포함된다.
+- CLI 1.2.0부터 `unity commands --format json`에는 **`data.schemaVersion`**(명령 목록 스키마의 Major 버전)이 들어간다. 자동 파서는 지원하는 스키마 버전을 먼저 검증하고, `unity commands --json`이 제공하는 인수 선택값 `choices`와 필수 옵션 `required: true`도 확인한다.
+- `unity commands`와 `--grep`에는 설치된 Plugin의 명령도 포함된다. Plugin 명령은 JSON에 `source: "plugin"`과 Plugin 실행 파일 식별자를 갖는다. 명령 목록에 보인다는 이유로 권한·라이선스·실행 성공을 단정하지 않는다. `unity plugin --versions`의 `requiredRuntimeVersion`이 `null`이면 아직 버전을 조회하지 않았을 수도 있으므로 호환성 보증으로 취급하지 않는다.
 - PowerShell 자동완성 원문은 `unity completion powershell`로 얻는다. Unity CLI `1.0.1`에서 `--format json`을 지정하면 생성된 스크립트는 `data.script`에 들어간다.
 - 이 문서는 **점검 규칙**이며, 특정 프로젝트에 있는 자동화 스크립트를 무단 수정하거나 전체 빌드·테스트를 자동 시작하지 않는다.
 
@@ -282,6 +306,7 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 ## 10. 공식 근거와 유지보수
 
 - 2026-11-26에 사용자가 제공한 `unity changelog --target 1.1.0`의 내용을 기반으로 Pipeline·Skill 동반 관리, Editor 오류, 빌드 변경사항을 반영했다. 이 항목은 릴리스 노트 검토 결과이며 실제 Windows CLI·Editor 실행 검증은 아니다. 2026-11-18의 1.0.1 확인 이력은 이전 문서에 반영되어 있다.
+- 2026-12-03에 사용자가 제공한 `unity changelog --target 1.2.0` 원문을 기준으로 `preflight`, 폐기 예정 경고, 명령 목록·Plugin 확장, CI/Automation 오류 처리 변경을 반영했다. 실제 Windows CLI 1.2.0·Editor 연결 실행 검증을 완료했다는 뜻은 아니다.
 
 검토 기준 버전은 문서 작성 당시의 명령어 검증 이력이며, 실제 작업 시 사용할 CLI 버전을 고정하거나 자동 업데이트를 제한하지 않는다.
 

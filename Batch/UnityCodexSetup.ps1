@@ -35,15 +35,16 @@ function Write-Warn([string]$Message) {
 function Get-UnityExitHint([int]$Code) {
     switch ($Code) {
         1  { return 'General failure or configuration write failure; inspect the command output.' }
-        2  { return 'Invalid arguments or unsupported client/local MCP configuration; check PAC proxy variables and --help.' }
+        2  { return 'Invalid arguments or deprecated usage (CI DEPRECATED_USAGE); inspect --help and replacement syntax.' }
         4  { return 'Command-specific input/auth failure (e.g. VCS_TOKEN_REQUIRED); inspect output.' }
-        6  { return 'Editor connection may have been lost after execution or Pipeline rejected the Editor; check error and state before retrying.' }
-        7  { return 'Network/service unavailable; check connectivity, DNS and proxy.' }
+        6  { return 'Inspect the error: Editor connection lost, Pipeline version unsupported, or 1.2+ Automation server HTTP 5xx.' }
+        7  { return 'Network unavailable, timeout or HTTP 408/429. In 1.2+, Cloud Build/Automation HTTP 5xx uses exit 6.' }
         11 { return 'Requested resource or project path was not found; check the command output.' }
         12 { return 'No Unity Editor answered; check the project, Editor and Pipeline connection.' }
         14 { return 'Operation timed out; a modal Editor dialog now typically uses exit 18. Check the actual error.' }
         17 { return 'Unity Editor unavailable; check loading, compilation and Safe Mode.' }
         18 { return 'Editor blocked by a modal dialog; review it safely before rerunning or closing.' }
+        19 { return 'Unity preflight read only some sections; check partial output and individual status commands.' }
         default { return 'Check the command-specific error message.' }
     }
 }
@@ -309,6 +310,22 @@ function Test-Codex {
     }
 }
 
+function Test-Preflight {
+    if (-not $script:UnityAvailable -or -not $script:UnityCliRelease) { return }
+    if ($script:UnityCliRelease.Core -lt [version]'1.2.0') {
+        Write-Note 'unity preflight is available from Unity CLI 1.2.0; skipping on this version.'
+        return
+    }
+    Write-Section 'Account / license / Editors (read-only preflight)'
+    $code = Invoke-Tool 'unity' @('preflight')
+    switch ($code) {
+        0  { Write-Note 'Preflight read all sections. Inspect actual account, license and Editor status; exit 0 is not readiness.' }
+        19 { Write-Warn 'Some sections were unreadable. Check partial results and verify missing sections individually.' }
+        6  { Write-Warn 'Preflight could not read any sections. Inspect individual status commands and the reported error.' }
+        default { Write-Warn 'Preflight diagnostic was incomplete; no account or license change was made by this script.' }
+    }
+}
+
 function Test-EditorConnectivity {
     if (-not $script:UnityAvailable -or -not $script:ProjectRoot) { return }
     Write-Section 'Editor connectivity (read-only)'
@@ -509,11 +526,13 @@ try {
     }
     if ($Action -eq 'Check') {
         Test-Cli
+        Test-Preflight
         Show-UnityProject
         Test-Codex
         Test-EditorConnectivity
     } elseif ($Action -eq 'Setup') {
         Setup-CliAndPipeline
+        Test-Preflight
     } elseif ($Action -eq 'Codex') {
         Test-Cli
         Setup-Codex
@@ -522,6 +541,7 @@ try {
         Setup-Mcp
     } elseif ($Action -eq 'All') {
         Setup-CliAndPipeline
+        Test-Preflight
         Setup-Codex
         Setup-Mcp
     }

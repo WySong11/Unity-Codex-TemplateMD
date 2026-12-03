@@ -18,7 +18,7 @@
 
 | 메뉴 | 동작 | 프로젝트 파일 변경 여부 |
 |---|---|---|
-| `1 Check` | 설치 여부·버전·패키지 선언·Codex·MCP 읽기 전용 점검 | 없음 |
+| `1 Check` | 설치 여부·버전·패키지 선언·Codex·MCP 읽기 전용 점검, 1.2.0 이상에서 `preflight` 조회 | 없음 |
 | `2 Setup` | 최신 stable CLI 설치·업데이트, Pipeline과 동반 Agent Skill 설치·업그레이드 | **Pipeline 및 Skill 변경은 사용자 승인 시** 가능 |
 | `3 Codex` | `unity setup codex --dry-run` 확인 후 공식 Plugin·Skill 설정 | **사용자 승인 시** 가능 (사용자/에이전트 설정) |
 | `4 Mcp` | `unity mcp configure codex --dry-run` 확인 후 설정 | **사용자 승인 시** 가능 (Codex 설정) |
@@ -52,11 +52,15 @@ Batch\UnityCodexSetup.bat -Action All -ProjectPath "D:\Dev\MyUnityProject"
 
 **Unity MCP:** Codex MCP 목록과 `unity mcp configure codex --dry-run`의 예정 설정을 확인한 뒤 별도 승인을 받아 적용합니다. 재등록 시 `--tool-groups`가 추가될 수 있습니다. Unity CLI `1.0.1`부터 `--tools`와 `--exclude-tools`는 Editor 명령 그룹 전체에도 적용되므로 기존 허용·제외 목록을 확인하세요. 등록 후 Codex를 재시작하고 노출된 도구 목록과 읽기 전용 Unity MCP 호출을 검증합니다. [도구 규칙](../MD/UNITY_TOOLING.md#5-unity-mcp-등록-확인과-보완)
 
+**CLI 1.2.0 통합 진단:** `Check`, `Setup`, `All`에서는 설치된 CLI가 1.2.0 이상이고 사용 가능할 때 `unity preflight`를 읽기 전용으로 실행합니다. 로그인·조직·라이선스·설치된 Editor·약관 상태를 조회합니다. **종료 `0`은 조회 성공이지 로그인·라이선스 준비 완료가 아닙니다.** 종료 `19`는 일부 항목, `6`은 전 항목의 조회 실패입니다. 비밀번호 입력·라이선스 활성화·Editor 설치는 수행하지 않습니다. 이 단계는 CLI 1.1.x 이하에서는 생략합니다.
+
+**폐기 경고:** CLI 1.2.0부터 `editor_status` 같은 구형 명령에는 대체 구문이 안내됩니다. 지원되는 Pipeline에서는 `editor status` 등 그룹 기반 명령을 사용합니다. CI에서 `UNITY_CLI_DEPRECATIONS=error`를 선택적으로 켜면 사전 폐기 검출을 실패(`DEPRECATED_USAGE`, 종료 `2`)로 처리할 수 있으나 배치는 PC 전역 설정을 변경하지 않습니다.
+
 ### Unity CLI 점검 및 호환성
 
 - `Check`는 `unity skill refresh --help`에서 `--dry-run`을 확인할 수 있을 때 `unity skill refresh --dry-run --format json`으로 갱신 예정 상태를 조회합니다. 결과에서 `would-update`, `would-skip`, `would-prune`과 충돌 여부를 확인합니다.
 - `Codex` 메뉴에서는 `unity setup codex --dry-run`으로 설치 대상과 적용 범위를 확인한 뒤 승인받습니다. 의존 Plugin과 라이선스 확인은 [도구 규칙](../MD/UNITY_TOOLING.md)의 Plugin·Skill 절차를 참고하세요.
-- Unity CLI 실패 시 **진단 힌트**를 표시합니다. 1.1.0의 `EDITOR_CONNECTION_LOST`(종료 `6`)는 명령이 이미 실행됐을 수도 있어 상태 확인 후 재시도해야 합니다. 모달 창 차단은 종료 `18`, 없는 Editor·리소스는 종료 `11`로 구분합니다.
+- Unity CLI 실패 시 **진단 힌트**를 표시합니다. 1.1.0의 `EDITOR_CONNECTION_LOST`(종료 `6`)는 실행 여부를 확인한 후 재시도해야 합니다. CLI 1.2.0의 Cloud Build·Automation HTTP 5xx도 `AUTOMATION_SERVER_ERROR`(종료 `6`)로 분류되며 연결 실패·408/429는 `7`입니다. 모달 창 차단은 `18`, 없는 Editor·리소스는 `11`, `preflight` 일부 조회 실패는 `19`입니다.
 
 ## 4. 안전 정책 및 제한
 
@@ -68,11 +72,13 @@ Batch\UnityCodexSetup.bat -Action All -ProjectPath "D:\Dev\MyUnityProject"
 - 이 스크립트는 Unity Hub, Unity Editor, Git, Codex CLI 자체를 자동 설치하거나 버전을 강제 변경하지 않습니다.
 - 기존 `MD/UNITY_TOOLING.md`의 정책을 대체하지 않습니다. 특히 조직의 버전 고정·업데이트 금지, 권한 정책을 존중하세요. 이 스크립트의 확인 메시지는 명령별 실행 승인용입니다.
 - 이 스크립트는 **Windows 환경에서 실 실행 검증을 완료하지 않은 배포 파일**입니다. 처음에는 `-Action Check`로 결과를 확인한 다음 별도 테스트 Unity 프로젝트에서 `Setup`을 실행하는 것을 권장합니다.
+- `preflight` 출력에는 계정·조직·라이선스 관련 정보가 포함될 수 있습니다. 콘솔 로그를 공유하기 전 민감한 내용을 검토하세요.
 
 ## 5. 작업 완료 후 점검
 
 ```powershell
 unity --version
+unity preflight  # Unity CLI 1.2.0 이상에서 지원
 unity pipeline editors --format json
 unity status --project-path "D:\Dev\MyUnityProject" --format json
 codex mcp list

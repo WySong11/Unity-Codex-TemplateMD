@@ -101,6 +101,22 @@
 - 비밀 값을 명령줄·로그에 노출하지 않고 기존 보안 변수 또는 비밀 관리 방식을 사용한다.
 - 성공·실패 시 모두 원인을 조사할 수 있는 로그를 보관한다.
 
+### Unity CLI 1.2.0: CI/Automation 설정 및 변경점
+
+- 새 GitHub Actions 워크플로를 `unity ci init`으로 생성하면 `Unity-Technologies/setup-unity-cli@v1` Action을 사용한다. 기존 팀 워크플로를 자동으로 재생성하거나 변경하지 않고 실제 Action 버전·권한·캐시·라이선스 설정을 검토한다.
+- **폐기 명령 감지**: CLI 1.2.0부터 `UNITY_CLI_DEPRECATIONS=error`를 선택적으로 설정하면 구형 명령·옵션·값·환경변수를 종료 `2` / `DEPRECATED_USAGE`로 검출할 수 있다. 기존 CI에 즉시 강제하기보다는 테스트 워크플로에서 경고·호환성을 먼저 확인하고, 개발 PC 전역에는 설정하지 않는다.
+- **다운로드 캐시**: CI의 Editor·모듈 다운로드를 재사용하려면 `UNITY_DOWNLOAD_CACHE` 또는 `unity config set downloadCache <폴더>`를 검토한다. 캐시 공유 권한·용량·체크섬·보존 정책을 확인하고 인증 정보·비밀값을 캐시에 저장하지 않는다.
+- **Floating License(선택)**: 조직이 실제 라이선스 서버를 사용하는 경우에만 GitHub 저장소 변수 `UNITY_LICENSE_SERVER`, 필요 시 Secret `UNITY_LICENSING_SERVER_API_KEY`를 설정한다. 라이선스 서버 등록·활성화 등 컴퓨터 전체 설정은 관리자 승인 및 별도 작업이며 이 규칙으로 자동 변경하지 않는다.
+- **Cloud Build/Automation 오류**: CLI 1.2.0부터 HTTP 5xx(토큰 교환 502/503/504 포함)는 `AUTOMATION_SERVER_ERROR`(종료 `6`), 연결 실패·타임아웃·HTTP 408/429는 `NETWORK_UNREACHABLE`(종료 `7`)로 분리한다. 재시도 전 오류명·동일 요청 중복 실행 위험·재시도 횟수를 확인한다.
+- **Cloud Build Timeline**: `unity pipeline cloud-build builds timeline`의 표 형식에 `waiting.queuedSeconds` 같은 세부 행이 추가됐으므로, 합계에는 `phase`에 `.`이 없는 상위 행만 사용한다. 삭제된 `cacheRestoreResult` 표 행 대신 변경되지 않은 JSON 필드를 사용하며 상위·세부 시간을 중복 합산하지 않는다.
+
+```powershell
+# 필요한 CI 검증 단계에서만 설정 (로컬 PC 전역 적용 금지)
+$env:UNITY_CLI_DEPRECATIONS = 'error'
+unity commands --format json
+# 셸/작업 종료 시 환경변수의 이전 값을 복구한다.
+```
+
 ### 실행 중인 Unity Editor에서 빌드
 
 - `unity build --target`은 지원되는 Editor·Pipeline 구성에서 **해당 프로젝트를 이미 열어둔 Unity Editor로 빌드**할 수 있다. 연결 상태와 호환성을 확인하고, `unity build --help`에서 대상 플랫폼과 옵션을 확인한다.
