@@ -18,6 +18,7 @@
 | 문서 | 적용 조건 | 담당 내용 |
 |---|---|---|
 | [READ.md](MD/READ.md) | 프로젝트 참여 또는 작업별 적용 문서 확인 | 문서별 역할, 읽는 순서와 작업 시작 안내 |
+| [PROJECT_RULES.md](MD/PROJECT_RULES.md) | 실제 Unity 구현·수정·실행·검증 전, 프로젝트 전환 시 재확인 | 프로젝트 고유 기술 스택·설계·UI·입력·빌드 선택과 금지·예외 사항 |
 | [HISTORY.md](MD/HISTORY.md) | 실제 프로젝트 파일 변경 또는 명시적인 이력 작성 요청 | 기록 대상, HTML 및 인덱스, 상태와 후처리 |
 | [FILE.md](MD/FILE.md) | 파일 생성·수정 | 인코딩, 줄바꿈, 수정 파일의 점진적 형식 통일과 검증 |
 | [GIT.md](MD/GIT.md) | Git 저장소에서 파일 변경 | 기존 변경 보존, stage, 자동 commit/push 조건 및 실패 처리 |
@@ -28,9 +29,10 @@
 | [UNITY_TOOLING.md](MD/UNITY_TOOLING.md) | 세션의 첫 실제 Unity 작업, 연결 오류 또는 명시적 도구 점검 요청 | Unity CLI 최신 확인·업데이트, Codex Unity MCP 등록·연결, Pipeline 설치·업데이트와 결과 보고 |
 | Unity 공식 Plugin 및 별도 설치된 Unity Skill의 `SKILL.md` | 해당 Unity 전문 기능 작업(설치·활성화된 경우) | Unity CLI 및 작업별 사용 절차와 검증 |
 
-작업 시작 시 MD/READ.md에서 문서별 역할과 읽는 순서를 확인한 뒤, 현재 요청에 해당하는 상세 문서를 읽고 필요한 규칙을 적용한다. MD/READ.md는 안내 문서이며 상세 규칙의 우선순위를 변경하지 않는다. 에셋 작업에는 MD/UNITY_ASSET_RULES.md를, 빌드 작업에는 MD/BUILD.md를 함께 적용한다. `.asmdef`·`.asmref` 변경이나 어셈블리 재편 시에는 MD/UNITY_ASSEMBLY_RULES.md도 적용하며, 모든 프로젝트에 asmdef를 강제하거나 기존 구조를 일괄 변환하지 않는다. 문서 작성·검토·수정 또는 일반적인 설명 요청만으로 Unity 도구 점검·설치·업데이트, 빌드 실행이나 배포를 수행하지 않는다. 실제 Unity 프로젝트 구현·수정·실행·검증 작업의 도구 준비는 MD/UNITY_TOOLING.md를 적용한다. 프로젝트 루트는 Assets, Packages, ProjectSettings 등의 실제 구조로 확인하며 Git 저장소 루트와 다를 수 있음을 고려한다.
+작업 시작 시 MD/READ.md에서 문서별 역할과 읽는 순서를 확인한다. **실제 Unity 프로젝트 구현·수정·실행·검증 작업 전에는 해당 프로젝트의 MD/PROJECT_RULES.md를 필수로 읽고**, 기술 스택·설계 선택·금지 사항을 확인한 다음 현재 작업에 필요한 상세 규칙을 적용한다. 프로젝트를 전환하면 새 프로젝트의 PROJECT_RULES.md를 다시 확인한다. 문서만 검토·작성·수정하는 요청에서는 Unity 도구 점검이나 실행을 시작하지 않는다. MD/READ.md는 안내 문서이며 상세 규칙의 우선순위를 변경하지 않는다. 에셋 작업에는 MD/UNITY_ASSET_RULES.md를, 빌드 작업에는 MD/BUILD.md를 함께 적용한다. `.asmdef`·`.asmref` 변경이나 어셈블리 재편 시에는 MD/UNITY_ASSEMBLY_RULES.md도 적용하며, 모든 프로젝트에 asmdef를 강제하거나 기존 구조를 일괄 변환하지 않는다. 문서 작성·검토·수정 또는 일반적인 설명 요청만으로 Unity 도구 점검·설치·업데이트, 빌드 실행이나 배포를 수행하지 않는다. 실제 Unity 프로젝트 구현·수정·실행·검증 작업의 도구 준비는 MD/UNITY_TOOLING.md를 적용한다. 프로젝트 루트는 Assets, Packages, ProjectSettings 등의 실제 구조로 확인하며 Git 저장소 루트와 다를 수 있음을 고려한다.
 
 문서를 찾지 못했다면 존재한다고 가정하지 않는다. 기존 구조와 파일 형식을 보존하고 누락된 문서를 보고한다. MD/GIT.md가 없으면 명시적인 사용자 지시 없이 자동 commit/push하지 않는다.
+PROJECT_RULES.md가 누락되었거나 핵심 항목이 미정이면 그 사실을 보고하고 실제 프로젝트 설정·기존 구현을 조사한다. 추측한 정책으로 채우거나 요청 없이 자동 생성하지 않는다. 안전하게 수행 가능한 범위는 기존 구조를 보존하며 진행하되, 핵심 설계 결정이 필요한 작업에서는 확정되지 않은 부분을 보고한다. PROJECT_RULES.md의 구체적인 기술·구조 선택은 공통 코딩 규칙의 일반 권장값보다 우선할 수 있으나, 사용자 지시·시스템/도구 권한·파일/Git/에셋 보존 및 별도 승인 정책을 무효화하지 못한다.
 
 선택적인 Harness 통합 검증 문서 `MD/VALIDATION.md`와 실행기 `Batch/Validate.ps1`·Manifest는 이 공통 템플릿의 필수 구성요소가 아니다. 실제 프로젝트에 해당 파일들이 존재하고 사용자가 검증 범위를 지정한 경우에만 내용을 확인하여 적용한다. 파일이 없다면 실행·생성을 추측하지 않고, 기본 검증은 이 문서의 7절과 관련 상세 규칙에 따라 수행한다.
 
@@ -57,6 +59,7 @@
 ## 4. 작업 전 확인
 
 요청과 관련된 범위에서 다음 항목을 확인한다.
+- 해당 프로젝트의 [PROJECT_RULES.md](MD/PROJECT_RULES.md)에서 확정된 선택과 미정 항목, 기존 프로젝트 상태와의 일치 여부
 
 - ProjectSettings/ProjectVersion.txt의 Unity 버전
 - Packages/manifest.json 및 필요한 경우 packages-lock.json의 패키지 정보
