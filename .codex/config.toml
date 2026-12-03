@@ -20,6 +20,9 @@ approvals_reviewer = "auto_review"
 
 sandbox_mode = "workspace-write"
 
+# Check for new version when launching Codex
+check_for_update_on_startup = true
+
 
 notify = [ "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
 [sandbox_workspace_write]
