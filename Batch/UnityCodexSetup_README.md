@@ -10,6 +10,7 @@
 | `UnityCodexSetup.ps1` | Unity CLI, Pipeline, Codex Plugin·Skill, MCP 상태 점검 및 선택적 설치·업데이트 |
 | `UnityCodexSetup_README.md` | 적용·사용 설명서 |
 | [`UnityAuthRepair.bat`](UnityAuthRepair.bat) · [`UnityAuthRepair.ps1`](UnityAuthRepair.ps1) | CLI 인증 만료 시 읽기 전용 점검·선택적 계정 전환·브라우저 로그인 복구 ([설명서](UnityAuthRepair_README.md)) |
+| [`CodexCLIUpdate.bat`](CodexCLIUpdate.bat) · [`CodexCLIUpdate.ps1`](CodexCLIUpdate.ps1) | **Codex CLI Stable 확인 및 별도 유지보수 업데이트**. 기존 Codex 세션을 자동 종료·재시작하지 않음 ([설명서](CodexCLIUpdate_README.md)) |
 
 파일은 기존 템플릿 저장소의 `Batch/` 폴더에 **같이** 추가합니다. `.bat`은 CRLF, `.ps1`과 `.md`는 LF이며 모두 UTF-8 without BOM입니다. `.bat` 및 `.ps1`의 실행 메시지는 Windows PowerShell 5.1에서 한글 인코딩 문제를 피하도록 영문으로 작성했습니다.
 
@@ -49,7 +50,7 @@ Batch\UnityCodexSetup.bat -Action All -ProjectPath "D:\Dev\MyUnityProject"
 
 **Editor 호환성:** `6000.5.0~6000.5.2`에서는 Pipeline 패키지가 실행되지 않으므로 배치는 해당 버전에서 설치·업그레이드를 건너뜁니다. `6000.5.3f1` 이상 Editor 준비는 별도 작업이며 `--force`로 우회하지 않습니다.
 
-**Codex:** `codex` 실행 파일 및 Plugin과 Unity Skill 표시 상태를 확인합니다. VS Code Codex 확장과 명령줄 `codex` CLI는 환경이 다를 수 있습니다. Plugin·Skill의 설치는 별도의 `Codex` 메뉴로 실행하며 `unity setup codex --dry-run`과 사용자 승인이 선행합니다. CLI를 찾을 수 없다고 VS Code 확장이 설치되지 않았다고 판단하지 않습니다. Codex CLI 자체를 자동 설치하지 않습니다.
+**Codex:** `codex` 실행 파일 및 Plugin과 Unity Skill 표시 상태를 확인합니다. VS Code Codex 확장과 명령줄 `codex` CLI는 환경이 다를 수 있습니다. Plugin·Skill의 설치는 별도의 `Codex` 메뉴로 실행하며 `unity setup codex --dry-run`과 사용자 승인이 선행합니다. CLI를 찾을 수 없다고 VS Code 확장이 설치되지 않았다고 판단하지 않습니다. Codex CLI 자체를 자동 설치하지 않습니다. CLI의 최신 Stable 점검·선택적 업데이트는 별도 [`CodexCLIUpdate.bat`](CodexCLIUpdate.bat)에서만 수행하며, 현재 Codex 세션을 자동 재시작하지 않습니다.
 
 **Unity MCP:** Codex MCP 목록과 `unity mcp configure codex --dry-run`의 예정 설정을 확인한 뒤 별도 승인을 받아 적용합니다. 재등록 시 `--tool-groups`가 추가될 수 있습니다. Unity CLI `1.0.1`부터 `--tools`와 `--exclude-tools`는 Editor 명령 그룹 전체에도 적용되므로 기존 허용·제외 목록을 확인하세요. 등록 후 Codex를 재시작하고 노출된 도구 목록과 읽기 전용 Unity MCP 호출을 검증합니다. [도구 규칙](../MD/UNITY_TOOLING.md#5-unity-mcp-등록-확인과-보완)
 

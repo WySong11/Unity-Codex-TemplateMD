@@ -13,7 +13,7 @@
 - 설치·업데이트·연결 복구 직후의 검증은 해당 점검 절차의 일부이므로 완료까지 수행한다.
 - 최신 버전 번호를 문서에 고정하지 않는다. 실행 시 공식 업데이트 정보와 패키지 레지스트리를 조회한다.
 - 정상적인 CLI/Pipeline 설치·업데이트 및 누락된 Unity MCP 등록은 이 지침에 따라 진행한다. 사용자가 업데이트 금지나 특정 버전·커밋으로 재현을 지시하면 그 지시를 우선하고, 보류 항목을 보고한다. 실행 환경의 권한 제한이나 조직 정책을 우회하지 않는다.
-- 업데이트 대상은 Unity CLI, CLI 내장 Unity MCP, 현재 프로젝트의 com.unity.pipeline이다. Unity Editor, Hub, Codex 및 다른 프로젝트·패키지의 업그레이드는 별도 작업이다.
+- 업데이트 대상은 Unity CLI, CLI 내장 Unity MCP, 현재 프로젝트의 com.unity.pipeline이다. Unity Editor, Hub, Codex 및 다른 프로젝트·패키지의 업그레이드는 별도 작업이다. **Codex CLI 자체는 3.2절의 별도 세션 안전 정책으로 관리**하며, 실행 중인 Codex 세션에서 자동 최신화하지 않는다.
 
 ## 2. 공통 원칙
 
@@ -67,6 +67,29 @@ unity preflight
 - **종료 0**은 섹션 조회가 완료됐다는 뜻이다. 로그아웃·라이선스 누락도 정상 조회 결과일 수 있으므로 각 섹션의 실제 상태를 평가한다.
 - **종료 19**는 일부 섹션 조회 실패, **종료 6**은 모든 섹션 조회 실패이다. 조회 가능한 결과를 유지하면서 미확인 항목은 개별 상태 명령으로 확인한다.
 - 계정·조직·라이선스 정보가 담긴 출력은 민감할 수 있으므로 로그·History·Git에 원문을 자동 저장하지 않는다.
+
+### 3.2. Codex CLI Stable 확인·업데이트 (Unity CLI와 별도 관리)
+
+- Codex CLI는 **현재 작업을 수행 중인 에이전트 자체**이므로 4절의 Unity CLI/Pipeline 자동 최신화 대상이 **아니다**. 작업 중 `codex update`를 실행하거나 실행 중인 Codex 프로세스를 강제 종료·자동 재시작하지 않는다.
+- Codex CLI 확인은 **새 Codex 세션 시작 전 유지보수 시점**, 사용자가 직접 요청한 경우, 또는 Codex CLI의 호환성 오류·업데이트 안내가 실제로 나타난 경우에만 수행한다. 기존 실행 중인 Unity 구현 작업마다 반복 조회하지 않는다.
+- Codex 시작 시 업데이트 배너는 기본 Codex의 `check_for_update_on_startup` 기능으로 표시될 수 있다. **알림은 설치 완료나 즉시 업데이트 의무를 의미하지 않는다.** 설정 파일의 이 항목은 사용자 정책을 확인한 뒤 관리하며 이 템플릿이 자동으로 수정하지 않는다.
+- Windows 전용 독립 도구 [`Batch/CodexCLIUpdate.bat`](../Batch/CodexCLIUpdate.bat) 및 [사용 설명서](../Batch/CodexCLIUpdate_README.md)를 제공한다. 기본 `-Action Check`는 읽기 전용, `-Action Update`는 모든 Codex 세션 종료 후 **별도 터미널에서 사용자 명시적 승인 하에만** 실행한다.
+- 실제 Codex CLI는 `Get-Command codex -All`, `codex --version`으로 확인한다. 공식 GitHub `openai/codex`의 `releases/latest`를 최신 **Stable 후보**로 확인하며, 온라인 조회 실패나 불명확한 태그는 `확인 불가`로 보고한다. 프리릴리스·설치 경로 중복·버전 고정 및 조직 정책을 자동 변경하지 않는다.
+- 설치 방식마다 업데이트 방법이 다를 수 있다. 확인된 설치본이 지원하는 `codex update`를 사용하며, 지원하지 않으면 **자동으로 npm/winget/Store/설치 스크립트로 갈아타지 않고** 공식 가이드와 실제 설치 방식에 따라 별도 조치한다. 사용자 PC의 VS Code 확장·Codex 데스크톱 앱·앱 번들 런타임은 CLI 업데이트와 구분한다.
+- 업데이트 전 실행 중인 Codex 프로세스와 작업·미저장 상태를 확인하고, 완료 후 **새 PowerShell에서** `codex --version`을 재검증한다. 이전 대화는 사용자가 필요할 때 `codex resume`으로 다시 열 수 있지만 세션의 실행 중 작업이나 앱·MCP 연결이 동일하게 복원된다고 보장하지 않는다.
+- 이 관리 규칙은 **Codex가 자신을 실행 중인 세션에서 업데이트·종료·재시작하라는 지시가 아니다.** 업데이트 알림이 발견되어도 현재 사용자 작업은 가능한 범위에서 마치고, 업데이트 보류 또는 확인 불가 상태를 보고한다.
+
+Windows PowerShell에서 실제로 **Codex CLI 작업을 시작하기 전** 별도 터미널로 점검하는 예시:
+
+```powershell
+# TemplateMD 저장소 루트에서 실행
+.\Batch\CodexCLIUpdate.bat -Action Check
+
+# 기존 Codex 세션을 안전하게 종료한 후 유지보수 시점에만 실행
+.\Batch\CodexCLIUpdate.bat -Action Update
+```
+
+공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest).
 
 ## 4. Unity CLI 최신 확인 및 업데이트
 
