@@ -9,6 +9,7 @@
 | `UnityCodexSetup.bat` | 더블클릭 또는 명령줄 실행 진입점. PowerShell 스크립트 호출 |
 | `UnityCodexSetup.ps1` | Unity CLI, Pipeline, Codex Plugin·Skill, MCP 상태 점검 및 선택적 설치·업데이트 |
 | `UnityCodexSetup_README.md` | 적용·사용 설명서 |
+| [`UnityAuthRepair.bat`](UnityAuthRepair.bat) · [`UnityAuthRepair.ps1`](UnityAuthRepair.ps1) | CLI 인증 만료 시 읽기 전용 점검·선택적 계정 전환·브라우저 로그인 복구 ([설명서](UnityAuthRepair_README.md)) |
 
 파일은 기존 템플릿 저장소의 `Batch/` 폴더에 **같이** 추가합니다. `.bat`은 CRLF, `.ps1`과 `.md`는 LF이며 모두 UTF-8 without BOM입니다. `.bat` 및 `.ps1`의 실행 메시지는 Windows PowerShell 5.1에서 한글 인코딩 문제를 피하도록 영문으로 작성했습니다.
 
