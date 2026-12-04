@@ -24,3 +24,8 @@ Unity + Codex development rules and CLI integration templates
 
 - [Unity 도구 규칙](MD/UNITY_TOOLING.md): 1.3.0의 Skill 이름 변경과 `unity skill list --format json` 상태 정보, Cloud Build 사전 검증, Unity 7 JSON 응답 구조, CI 및 네트워크 오류 처리.
 - [UnityCodexSetup 실행 및 진단](Batch/UnityCodexSetup_README.md): 설치된 CLI가 1.3.0 이상이면 Skill별 `version`/`modified`/`current`/`behind`를 읽기 전용으로 점검합니다. 기존 사용자 편집 Skill을 자동 삭제하거나 다시 설치하지 않습니다.
+
+## Unity CLI 명령어 가이드
+
+- [Unity CLI 1.3.0 명령어 가이드 (HTML)](Unity_CLI_명령어_가이드.html): 자주 사용하는 명령, 공개 최상위 명령, 공식 문서 기반 실행 예제 840개, Skill·MCP·Pipeline·Cloud Build·VCS·CI, 공통 옵션·종료 코드 및 Windows 실전 활용을 정리했습니다.
+- HTML 내부에서 검색·복사가 가능하며, `unity commands --format json` 내보내기 결과를 로컬에서 불러와 사용 중인 CLI·Plugin·Editor의 명령을 확인할 수 있습니다. (Unity CLI 1.3.0, 2026-12-04 검토)
