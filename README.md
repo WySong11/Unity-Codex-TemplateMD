@@ -10,3 +10,8 @@ Unity + Codex development rules and CLI integration templates
 
 - [CodexSandboxTest.bat](Batch/CodexSandboxTest.bat) + [CodexSandboxTest.ps1](Batch/CodexSandboxTest.ps1): Codex 셸에서 Workspace 파일 생성·읽기·삭제와 오류 보고를 검사하는 도구입니다.
 - [CodexSandboxTest 사용법](Batch/CodexSandboxTest_README.md): Codex 내부 실행과 탐색기 실행의 차이, 권한 제한, 실패 처리 안내.
+
+## Unity CLI Stable 업데이트
+
+- [UnityCLIUpdate.bat](Batch/UnityCLIUpdate.bat) + [UnityCLIUpdate.ps1](Batch/UnityCLIUpdate.ps1): Windows에서 Unity CLI Stable 버전을 확인하고, 명시적으로 승인하면 CLI만 업데이트합니다.
+- [UnityCLIUpdate 사용 설명서](Batch/UnityCLIUpdate_README.md): `-Action Check`(기본/읽기 전용), `-Action Update`(Y 승인 필요), 오류 및 적용 대기 상태.
