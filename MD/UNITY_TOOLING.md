@@ -93,6 +93,8 @@ Windows PowerShell에서 실제로 **Codex CLI 작업을 시작하기 전** 별�
 
 ## 4. Unity CLI 최신 확인 및 업데이트
 
+독립 유지보수용 Windows BAT는 [`Batch/UnityCLIUpdate.bat`](../Batch/UnityCLIUpdate.bat)와 [사용 설명서](../Batch/UnityCLIUpdate_README.md)를 참고한다. 기본 `-Action Check`는 읽기 전용이며, `-Action Update`는 사용자의 명시적 동의를 받은 후 Unity CLI Stable만 업데이트한다. Editor·Pipeline·Plugin·Skill 갱신은 별도 절차다.
+
 현재 실행 파일의 버전과 채널을 확인한다. 지원되는 경우 `unity diagnose update --format json`으로 설치 방식과 업데이트 명령도 확인한다.
 
 ```powershell
