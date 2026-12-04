@@ -67,7 +67,7 @@ function Invoke-UnityJson([string[]]$Arguments) {
 }
 
 function Get-Installed {
-    $data = Invoke-UnityJson @('version', '--format', 'json')
+    $data = Invoke-UnityJson -Arguments @('version', '--format', 'json')
     if ([string]::IsNullOrWhiteSpace([string]$data.version)) {
         throw 'Unity version report does not include data.version.'
     }
@@ -84,7 +84,7 @@ try {
     Write-Info "Unity CLI maintenance action: $Action"
     Get-UnityCli
     $installed = Get-Installed
-    $check = Invoke-UnityJson @('self-update', '--check', '--channel', 'stable', '--format', 'json')
+    $check = Invoke-UnityJson -Arguments @('self-update', '--check', '--channel', 'stable', '--format', 'json')
     $candidateString = [string]$check.latestVersion
     if ([string]::IsNullOrWhiteSpace($candidateString)) {
         throw 'Unity self-update check did not provide data.latestVersion.'
@@ -127,14 +127,14 @@ try {
     }
 
     # Another read-only check limits the time-of-check / time-of-use gap.
-    $recheck = Invoke-UnityJson @('self-update', '--check', '--channel', 'stable', '--format', 'json')
+    $recheck = Invoke-UnityJson -Arguments @('self-update', '--check', '--channel', 'stable', '--format', 'json')
     if ([string]$recheck.latestVersion -ne $candidateString -or
         [string]$recheck.currentVersion -ne $installed.Release.Value) {
         Write-Warn 'The installed/latest version changed while prompting. Update cancelled; run Check again.'
         exit 4
     }
 
-    $result = Invoke-UnityJson @('self-update', '--channel', 'stable', '--yes', '--format', 'json')
+    $result = Invoke-UnityJson -Arguments @('self-update', '--channel', 'stable', '--yes', '--format', 'json')
     if ($result.latestVersion) {
         $appliedCandidate = Parse-Release ([string]$result.latestVersion)
         if ($appliedCandidate.IsPreview) { throw 'Updater reported a preview version on stable channel.' }
