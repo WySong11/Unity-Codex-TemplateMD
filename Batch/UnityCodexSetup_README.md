@@ -58,11 +58,19 @@ Batch\UnityCodexSetup.bat -Action All -ProjectPath "D:\Dev\MyUnityProject"
 
 **폐기 경고:** CLI 1.2.0부터 `editor_status` 같은 구형 명령에는 대체 구문이 안내됩니다. 지원되는 Pipeline에서는 `editor status` 등 그룹 기반 명령을 사용합니다. CI에서 `UNITY_CLI_DEPRECATIONS=error`를 선택적으로 켜면 사전 폐기 검출을 실패(`DEPRECATED_USAGE`, 종료 `2`)로 처리할 수 있으나 배치는 PC 전역 설정을 변경하지 않습니다.
 
+### Unity CLI 1.3.0 이후 Skill 버전·수정본 진단
+
+- `Check` 및 다른 사전 점검에서 **1.3.0 이상**이라면 `unity skill list --format json`으로 설치된 Skill의 `version`, `modified`, `current`, `behind`를 읽기 전용으로 확인합니다. 사용자 변경을 감지하거나 폐기된 이름을 발견하면 경고하지만, **자동 삭제·재설치·갱신을 수행하지 않습니다**. 설치 목록의 JSON 구조를 파악하지 못한 경우 경고하고 추측으로 최신이라 표시하지 않습니다.
+- 구버전 CLI에서는 이전 `unity skill install --list` 조회 방식이 유지됩니다. `unity skill refresh --dry-run --format json`은 가능할 때 예정 상태만 조회하며, 실제 갱신과 별개의 명령입니다.
+- CLI 1.3.0의 UI Skill은 `create-ui`입니다(이전 `ui`, `ui-imgui`, `ui-ugui`, `ui-uitk`). Skill 이름 변경: `2d-pixel-perfect`→`configure-2d-pixel-perfect`, `asset-transformer-toolkit`→`import-and-optimize-cad-models`, `audio-setup-mixers`→`route-audio-to-mixer-groups`. `instrument-game-telemetry`, `light-scene`, `transform-cli`도 설치 대상에 추가됩니다.
+- 변경된 Skill 이름을 실제로 교체하려면 **사용자 변경본 백업 → 설치 경로 확인 → 사용자 승인 → 은퇴 Skill uninstall 및 대체 Skill install** 순서를 따릅니다. 설치 도구가 변경본을 보존하도록 설계되어 있어도 개별 복사본과 클라이언트 활성화는 별도로 확인합니다.
+- Cloud Build 대상 생성/변경의 잘못된 JSON 본문은 1.3.0부터 서버 호출 전에 종료 `2`와 `data.fields`로 보고됩니다. Unity 7.0 Editor의 일부 `editor dialog`/`lifecycle` JSON은 `data`에 직접 들어갈 수 있으므로 기존 `data.output`만 기대하는 파서는 수정해야 합니다. 상세 규칙은 [UNITY_TOOLING.md](../MD/UNITY_TOOLING.md)에 정리되어 있습니다.
+
 ### Unity CLI 점검 및 호환성
 
 - `Check`는 `unity skill refresh --help`에서 `--dry-run`을 확인할 수 있을 때 `unity skill refresh --dry-run --format json`으로 갱신 예정 상태를 조회합니다. 결과에서 `would-update`, `would-skip`, `would-prune`과 충돌 여부를 확인합니다.
 - `Codex` 메뉴에서는 `unity setup codex --dry-run`으로 설치 대상과 적용 범위를 확인한 뒤 승인받습니다. 의존 Plugin과 라이선스 확인은 [도구 규칙](../MD/UNITY_TOOLING.md)의 Plugin·Skill 절차를 참고하세요.
-- Unity CLI 실패 시 **진단 힌트**를 표시합니다. 1.1.0의 `EDITOR_CONNECTION_LOST`(종료 `6`)는 실행 여부를 확인한 후 재시도해야 합니다. CLI 1.2.0의 Cloud Build·Automation HTTP 5xx도 `AUTOMATION_SERVER_ERROR`(종료 `6`)로 분류되며 연결 실패·408/429는 `7`입니다. 모달 창 차단은 `18`, 없는 Editor·리소스는 `11`, `preflight` 일부 조회 실패는 `19`입니다.
+- Unity CLI 실패 시 **진단 힌트**를 표시합니다. 1.3.0+ Cloud Build `targets create/update`의 로컬 본문 오류는 종료 `2` 및 `data.fields`를 먼저 확인합니다. 1.1.0의 `EDITOR_CONNECTION_LOST`(종료 `6`)는 실행 여부를 확인한 후 재시도해야 합니다. CLI 1.2.0의 Cloud Build·Automation HTTP 5xx도 `AUTOMATION_SERVER_ERROR`(종료 `6`)로 분류되며 연결 실패·408/429는 `7`입니다. 모달 창 차단은 `18`, 없는 Editor·리소스는 `11`, `preflight` 일부 조회 실패는 `19`입니다.
 
 ## 4. 안전 정책 및 제한
 
@@ -84,7 +92,8 @@ unity preflight  # Unity CLI 1.2.0 이상에서 지원
 unity pipeline editors --format json
 unity status --project-path "D:\Dev\MyUnityProject" --format json
 codex mcp list
-unity skill install --list
+unity skill list --format json  # CLI 1.3.0 이상, 사용자 수정본/버전 확인
+unity skill refresh --dry-run --format json  # 지원 시 미리보기만
 ```
 
 실제 Unity Editor에서 패키지 설치·컴파일 완료를 확인하고, VS Code Codex 확장의 새 세션에서 Plugin·Skill 인식 및 MCP 읽기 전용 도구 호출을 점검하세요. 도구는 Git commit/push를 자동 실행하지 않습니다.
