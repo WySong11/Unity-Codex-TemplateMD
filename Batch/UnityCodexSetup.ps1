@@ -35,7 +35,7 @@ function Write-Warn([string]$Message) {
 function Get-UnityExitHint([int]$Code) {
     switch ($Code) {
         1  { return 'General failure or configuration write failure; inspect the command output.' }
-        2  { return 'Invalid arguments or deprecated usage (CI DEPRECATED_USAGE); inspect --help and replacement syntax.' }
+        2  { return 'Invalid arguments, deprecated usage, or Unity CLI 1.3+ Cloud Build local field validation (data.fields); inspect the command output.' }
         4  { return 'Command-specific input/auth failure (e.g. VCS_TOKEN_REQUIRED); inspect output.' }
         6  { return 'Inspect the error: Editor connection lost, Pipeline version unsupported, or 1.2+ Automation server HTTP 5xx.' }
         7  { return 'Network unavailable, timeout or HTTP 408/429. In 1.2+, Cloud Build/Automation HTTP 5xx uses exit 6.' }
@@ -283,6 +283,86 @@ function Show-UnityProject {
     elseif ($declared) { Write-Warn 'Pipeline package resolution was not verified from packages-lock.json.' }
 }
 
+# Unity CLI 1.3.0+: inspect tracked skill versions without changing installed Skills.
+# The JSON payload may differ by release; unknown structures must not be treated as success.
+function Test-UnitySkillInventory {
+    if (-not $script:UnityAvailable -or -not $script:UnityCliRelease) { return }
+    if ($script:UnityCliRelease.Core -lt [version]'1.3.0') {
+        [void](Invoke-Tool 'unity' @('skill', 'install', '--list'))
+        return
+    }
+
+    Write-Section 'Unity Skill inventory (read-only, CLI 1.3+)'
+    $raw = ''
+    try {
+        $raw = (& unity skill list --format json | Out-String).Trim()
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -ne 0) { throw "unity skill list returned exit code $exitCode." }
+        if (-not $raw) { throw 'The skill list returned empty output.' }
+        $report = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+        if ($report -isnot [array] -and $null -ne $report.success -and $report.success -ne $true) {
+            $reason = @($report.errors | ForEach-Object { $_.message }) -join '; '
+            throw "The Unity CLI reported an error: $reason"
+        }
+
+        $payload = $report
+        if ($report -isnot [array] -and $null -ne $report.data) { $payload = $report.data }
+
+        $skills = @()
+        if ($payload -is [array]) {
+            $skills = @($payload)
+        } elseif ($null -ne $payload.skills) {
+            $skills = @($payload.skills)
+        } elseif ($null -ne $payload.items) {
+            $skills = @($payload.items)
+        } elseif ($null -ne $payload.installed) {
+            $skills = @($payload.installed)
+        } else {
+            Write-Warn 'Skill list JSON shape is unknown; inspect the raw CLI output without assuming current status.'
+            Write-Note 'Run: unity skill list --format json'
+            return
+        }
+
+        if ($skills.Count -eq 0) {
+            Write-Warn 'Unity reported no tracked Skill entries. Verify the active Codex client separately.'
+            return
+        }
+        $retired = @('ui', 'ui-imgui', 'ui-ugui', 'ui-uitk',
+            '2d-pixel-perfect', 'asset-transformer-toolkit', 'audio-setup-mixers')
+        foreach ($skill in $skills) {
+            if ($null -eq $skill) { continue }
+            $name = [string]$skill.name
+            if (-not $name) { $name = [string]$skill.id }
+            if (-not $name) { $name = [string]$skill.skill }
+            if (-not $name) {
+                Write-Warn 'A Skill entry has no recognized name. Inspect JSON manually.'
+                continue
+            }
+            $fields = @()
+            foreach ($key in @('version', 'modified', 'current', 'behind')) {
+                if ($skill.PSObject.Properties.Name -contains $key) {
+                    $fields += ("{0}={1}" -f $key, $skill.$key)
+                }
+            }
+            if ($fields.Count -eq 0) { $fields += 'version metadata unavailable' }
+            Write-Note ("Skill {0}: {1}" -f $name, ($fields -join ', '))
+            if ($retired -contains $name) {
+                Write-Warn "Retired Skill name detected: $name. Review replacement and preserve edited copies."
+            }
+            if ($skill.PSObject.Properties.Name -contains 'modified' -and $skill.modified -eq $true) {
+                Write-Warn "Edited Skill detected: $name. Do not overwrite or uninstall without reviewing a backup."
+            }
+            if ($skill.PSObject.Properties.Name -contains 'current' -and $skill.current -eq $false) {
+                Write-Warn "Skill is not current: $name. Check supported replacement and dry-run."
+            }
+        }
+        Write-Note 'This check does not install, refresh, rename, uninstall, or change any Skill.'
+    } catch {
+        Write-Warn "Unity Skill inventory could not be verified: $($_.Exception.Message)"
+        Write-Note 'Inspect: unity skill list --help and unity skill list --format json'
+    }
+}
+
 function Test-Codex {
     Write-Section 'Git / Codex / Unity Skills'
     if (Test-Exe 'git') { [void](Invoke-Tool 'git' @('--version')) }
@@ -298,7 +378,7 @@ function Test-Codex {
         Write-Warn 'Codex CLI is not installed automatically by this script.'
     }
     if ($script:UnityAvailable) {
-        [void](Invoke-Tool 'unity' @('skill', 'install', '--list'))
+        Test-UnitySkillInventory
         $help = (& unity skill refresh --help | Out-String)
         if ($LASTEXITCODE -eq 0 -and $help -match '(?m)^\s+--dry-run\b') {
             $previewCode = Invoke-Tool 'unity' @('skill', 'refresh', '--dry-run', '--format', 'json')
@@ -446,8 +526,8 @@ function Setup-CliAndPipeline {
     }
     if ($pipelineChanged -and $script:UnityCliRelease -and $script:UnityCliRelease.Core -ge [version]'1.1.0') {
         Write-Note 'Reading the installed skill list after Pipeline change.'
-        $skillCode = Invoke-Tool 'unity' @('skill', 'install', '--list')
-        if ($skillCode -ne 0) { Write-Warn 'Skill installation could not be verified. Check the Codex client manually.' }
+        Test-UnitySkillInventory
+        Write-Note 'Verify the installed unity-pipeline Skill in the intended Codex client.'
         Write-Note 'Restart Codex and verify recognition of the unity-pipeline skill in the intended client.'
     }
     Write-Section 'Pipeline after-check'
