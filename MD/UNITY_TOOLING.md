@@ -125,12 +125,21 @@ unity self-update --channel stable --yes --format json
 
 ```powershell
 unity skill --help
-unity skill install --list
+unity skill list --format json  # CLI 1.3.0+: installed Skill metadata
+unity skill install --list    # legacy/support or install listing
 unity skill sync --help
 ```
 
 - `unity skill sync codex`는 해당 Codex용 Skill을 동기화하는 **별도 설정 변경 명령**이다. 사용자 요청·승인이 있으면 기존 Plugin/Skill 중복 여부와 변경 대상을 검토한 뒤 실행한다. 단, CLI 1.1.0의 Pipeline 설치·업그레이드에 동반되는 `unity-pipeline` Skill 갱신은 6절의 예외로 구분한다.
 - 도움말에 명령이 없는 오래된 CLI는 공식 설치 안내를 확인하여 갱신하고, 변경된 명령 체계에 맞춰 이후 절차를 수행한다.
+
+### 4.0. Unity CLI 1.3.0 Skill 전환 및 안전 진단
+
+- **버전별 조회:** `unity --version`과 `unity skill list --help`로 지원 여부를 먼저 확인한다. CLI 1.3.0 이상에서는 `unity skill list --format json`에서 설치별 `version`(Unity-Technologies/skills 커밋 또는 CLI 버전), `modified`(사용자 변경 여부), `current`(현재 CLI 설치본 기준 최신 여부), `behind`(뒤처진 릴리스 추정치)를 확인한다. JSON 응답의 필드나 구조가 불명확하면 '확인 불가'로 기록한다. 조회 성공은 해당 Codex/IDE 클라이언트에서 Skill이 활성화되었다는 의미가 아니다.
+- **폐기·변경된 이름:** `ui`, `ui-imgui`, `ui-ugui`, `ui-uitk`의 새 설치는 `create-ui`로 통합된다. `2d-pixel-perfect`→`configure-2d-pixel-perfect`, `asset-transformer-toolkit`→`import-and-optimize-cad-models`, `audio-setup-mixers`→`route-audio-to-mixer-groups`로 이름이 바뀌었다. 구 이름을 `--skill`에 지정하면 실패하고 대체 이름이 표시될 수 있다.
+- **기존 수정본 보존:** `modified=true` 또는 사용자 편집 Skill이 발견되면 변경 내용을 백업·비교하고, 적용 클라이언트와 실제 경로를 확인한 후 별도 승인 아래 이전 이름의 `unity skill uninstall <name>`과 대체 Skill 설치를 진행한다. 이 문서나 점검 스크립트가 자동 uninstall/install/refresh하는 일은 없다. 기존 이름을 남겨두면 refresh의 'not downloaded'와 혼동될 수 있다.
+- **신규 Skill:** `instrument-game-telemetry`, `create-ui`, `light-scene`, `transform-cli`을 설치 대상으로 추가한다. 필요한 것만 사용하며 설치 여부와 클라이언트 인식 상태를 구별한다.
+- **Plugin 명령:** CLI 1.3.0의 `unity plugin update`는 `unity plugin upgrade`와 동일한 동작의 별칭이다. 의존 Plugin, 라이선스, 프로젝트/전역 변경 범위를 확인하고 승인 정책을 그대로 적용한다.
 
 ### 4.1. Plugin·Skill 미리보기와 결과 판정
 
@@ -252,7 +261,7 @@ unity command --detail full --project-path "$UnityProjectRoot" --format json
 |---|---|---|
 | `0` | 성공 | 실제 명령 결과도 확인하고 진행 |
 | `1` | 일반 오류·설정 쓰기 실패 가능 | `unity mcp configure` 실패 시 형식·오류 메시지 확인 |
-| `2` | `INVALID_COMMAND_ARGS`, `DEPRECATED_USAGE` 등 | 잘못된 인수·설정 오류 또는 CI의 폐기 예정 명령·옵션·값·환경변수를 확인하고 권장 대체 형태로 변경 |
+| `2` | `INVALID_COMMAND_ARGS`, `DEPRECATED_USAGE`, CLI 1.3.0+ Cloud Build 필드 검증 등 | CLI 1.3.0의 `cloud-build targets create/update` 본문 오류는 서버 요청 전에 차단된다. 종료 `2`와 `data.fields`의 잘못된 필드를 확인한다. 이전에는 서버 거부로 종료 `6`을 반환할 수 있었으므로 자동화의 분기를 갱신 |
 | `4` | `VCS_TOKEN_REQUIRED` 등 명령별 오류 | `--git-token-from-stdin` 빈 입력인지 확인, 저장된 로그인으로 대체하지 않음 |
 | `6` | `EDITOR_CONNECTION_LOST`, `PIPELINE_EDITOR_UNSUPPORTED`, `AUTOMATION_SERVER_ERROR` 등 | Editor 명령 실행 여부를 확인한 후 재시도. Pipeline 호환성 검사. CLI 1.2.0 Cloud Build·Automation HTTP 5xx는 오류 이름을 확인해 재시도 범위 판단 |
 | `7` | `NETWORK_UNREACHABLE` 등 | 네트워크·타임아웃·HTTP 408/429 확인. CLI 1.2.0 Cloud Build·Automation의 HTTP 5xx는 종료 `6`으로 별도 분류 |
@@ -265,6 +274,7 @@ unity command --detail full --project-path "$UnityProjectRoot" --format json
 
 - 종료 코드는 **실패한 명령, CLI 버전, 실제 오류 메시지**와 함께 해석한다.
 - 1.1.0에서 `unity command`가 Editor의 리로드 중 응답 전에 연결을 닫으면 `EDITOR_CONNECTION_LOST`(종료 코드 `6`)가 반환될 수 있다. 명령이 **이미 실행됐을 수 있으므로** 상태 확인 없이 반복 실행하지 않는다. 모달 대화상자에 가로막힌 시간 초과는 종료 코드 `14`가 아니라 `18`로 구분한다.
+- **CLI 1.3.0 서비스 오류:** `unity editors --releases` 조회 장애를 빈 목록·성공으로 취급하지 않는다. 연결 실패는 `7`, 제한 시간 초과는 `14`, HTTP 401/403은 `3`, 다른 HTTP 오류는 `6`으로 반환될 수 있다. `unity doctor`는 프록시를 통한 연결 검사 및 TLS/407/403/타임아웃 원인을 보고한다. 보안상 JSON의 `auth.name`·`auth.email` 필드는 제거되므로 이 필드에 의존하는 파서는 수정한다.
 - 지원 Unity Editor에서 `unity pipeline editors --format json`으로 로딩·Safe Mode·엔드포인트·모달 팝업 상태를 확인한다. Editor가 로딩 중인 것을 죽거나 연결 실패한 상태로 오인하지 않는다.
 - 모달 팝업이 있는 경우, **실제 명령 도움말을 확인한 다음** 다음과 같이 조회한다.
 
@@ -279,6 +289,9 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 ### 7.2. 자동화 출력 확인
 
 - 지원 Editor에서 `unity command --format json`은 **명령 자체의 결과**를 반환할 수 있다. `--format ndjson`은 결과를 줄 단위로 출력하며, 이 명령의 TSV는 헤더 없이 레코드를 출력한다. 파서가 읽는 필드와 헤더는 실제 출력으로 확인한다.
+- **CLI 1.3.0 + Unity 7.0 Editor:** `unity command editor dialog`, `editor dialog answer`, `editor lifecycle` 성공 응답에서 `--json` 또는 `--format ndjson`을 사용하면 Editor JSON 객체가 `data`에 직접 들어간다. 실패, 다른 Editor 명령, 텍스트 응답은 기존 `endpoint`·`exitCode`·`output` 래핑을 유지한다. 파서는 두 구조를 모두 수용해야 하며 Unity 7.0 이전 Editor에서 이 명령이 지원된다고 단정하지 않는다.
+- **CLI 1.3.0 Cloud Build:** `targets create`/`targets update`의 요청 본문에서 알 수 없는 필드, `***` 마스킹 값 재사용, 동일 객체 중복 키는 서버 전송 전 종료 `2`와 `data.fields`로 보고된다. `unity pipeline cloud-build project update --file <path>`가 추가되었으며 targets create/update 및 project update의 `--dry-run`은 요청 전 검증·미리보기 용도다. 다만 targets update의 미리보기에는 서비스 저장 값으로 보완될 필드가 빠질 수 있다. `--force`로 필드 검증 우회를 자동 수행하지 않는다.
+- **CLI 1.3.0 CI 컨테이너:** `unity ci init --container`는 Unity 6000.7 이상, 자체 호스팅 Linux x64 Runner, Floating License Server, GitHub 변수 `UNITY_LICENSE_SERVER`가 필요하다. Windows 로컬 빌드나 기존 CI를 요청 없이 전환하지 않는다.
 - `unity command`의 명령 자체 종료 코드 전달 및 스트리밍 출력을 고려한다. 텍스트 로그와 구조화 JSON이 혼합되는지 실제 출력으로 확인하여, 확인되지 않은 필드를 추측하지 않는다.
 - `unity docs cache --format json`에서 목록은 `data.items`에 있다.
 - CLI 1.1.0의 `unity docs toc --format json`·`ndjson`에는 문서 Markdown 변형 URL `markdownUrl`이 추가된다. 기존 `url`은 HTML URL이므로 구분한다.
@@ -332,6 +345,8 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 
 - 2026-11-26에 사용자가 제공한 `unity changelog --target 1.1.0`의 내용을 기반으로 Pipeline·Skill 동반 관리, Editor 오류, 빌드 변경사항을 반영했다. 이 항목은 릴리스 노트 검토 결과이며 실제 Windows CLI·Editor 실행 검증은 아니다. 2026-11-18의 1.0.1 확인 이력은 이전 문서에 반영되어 있다.
 - 2026-12-03에 사용자가 제공한 `unity changelog --target 1.2.0` 원문을 기준으로 `preflight`, 폐기 예정 경고, 명령 목록·Plugin 확장, CI/Automation 오류 처리 변경을 반영했다. 실제 Windows CLI 1.2.0·Editor 연결 실행 검증을 완료했다는 뜻은 아니다.
+
+- 2026-12-04에 사용자가 제공한 `unity changelog --target 1.3.0`을 기준으로 Skill 이름 변경, `skill list` 버전·수정 상태, Cloud Build 사전 검증, Unity 7.0 Editor JSON, 프록시·Doctor·CI 동작을 반영했다. 실제 사용자 Windows CLI·Editor 연동 검증을 수행한 것은 아니다.
 
 검토 기준 버전은 문서 작성 당시의 명령어 검증 이력이며, 실제 작업 시 사용할 CLI 버전을 고정하거나 자동 업데이트를 제한하지 않는다.
 
