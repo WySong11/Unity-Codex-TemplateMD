@@ -15,3 +15,7 @@ Unity + Codex development rules and CLI integration templates
 
 - [UnityCLIUpdate.bat](Batch/UnityCLIUpdate.bat) + [UnityCLIUpdate.ps1](Batch/UnityCLIUpdate.ps1): Windows에서 Unity CLI Stable 버전을 확인하고, 명시적으로 승인하면 CLI만 업데이트합니다.
 - [UnityCLIUpdate 사용 설명서](Batch/UnityCLIUpdate_README.md): `-Action Check`(기본/읽기 전용), `-Action Update`(Y 승인 필요), 오류 및 적용 대기 상태.
+
+## Codex CLI 명령어 가이드
+
+- [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): 자주 쓰는 명령어, 전체 공개 CLI 명령, TUI 슬래시 명령, 하위 명령·옵션, Unity/Windows 예제를 검색·복사할 수 있는 한국어 참고서 (2026-12-04 검토).
