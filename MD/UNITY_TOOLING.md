@@ -133,7 +133,7 @@ unity skill sync --help
 - `unity skill sync codex`는 해당 Codex용 Skill을 동기화하는 **별도 설정 변경 명령**이다. 사용자 요청·승인이 있으면 기존 Plugin/Skill 중복 여부와 변경 대상을 검토한 뒤 실행한다. 단, CLI 1.1.0의 Pipeline 설치·업그레이드에 동반되는 `unity-pipeline` Skill 갱신은 6절의 예외로 구분한다.
 - 도움말에 명령이 없는 오래된 CLI는 공식 설치 안내를 확인하여 갱신하고, 변경된 명령 체계에 맞춰 이후 절차를 수행한다.
 
-### 4.0. Unity CLI 1.3.0 Skill 전환 및 안전 진단
+### 4.1. Unity CLI 1.3.0 Skill 전환 및 안전 진단
 
 - **버전별 조회:** `unity --version`과 `unity skill list --help`로 지원 여부를 먼저 확인한다. CLI 1.3.0 이상에서는 `unity skill list --format json`에서 설치별 `version`(Unity-Technologies/skills 커밋 또는 CLI 버전), `modified`(사용자 변경 여부), `current`(현재 CLI 설치본 기준 최신 여부), `behind`(뒤처진 릴리스 추정치)를 확인한다. JSON 응답의 필드나 구조가 불명확하면 '확인 불가'로 기록한다. 조회 성공은 해당 Codex/IDE 클라이언트에서 Skill이 활성화되었다는 의미가 아니다.
 - **폐기·변경된 이름:** `ui`, `ui-imgui`, `ui-ugui`, `ui-uitk`의 새 설치는 `create-ui`로 통합된다. `2d-pixel-perfect`→`configure-2d-pixel-perfect`, `asset-transformer-toolkit`→`import-and-optimize-cad-models`, `audio-setup-mixers`→`route-audio-to-mixer-groups`로 이름이 바뀌었다. 구 이름을 `--skill`에 지정하면 실패하고 대체 이름이 표시될 수 있다.
@@ -141,7 +141,7 @@ unity skill sync --help
 - **신규 Skill:** `instrument-game-telemetry`, `create-ui`, `light-scene`, `transform-cli`을 설치 대상으로 추가한다. 필요한 것만 사용하며 설치 여부와 클라이언트 인식 상태를 구별한다.
 - **Plugin 명령:** CLI 1.3.0의 `unity plugin update`는 `unity plugin upgrade`와 동일한 동작의 별칭이다. 의존 Plugin, 라이선스, 프로젝트/전역 변경 범위를 확인하고 승인 정책을 그대로 적용한다.
 
-### 4.1. Plugin·Skill 미리보기와 결과 판정
+### 4.2. Plugin·Skill 미리보기와 결과 판정
 
 설치된 CLI의 도움말에서 명령과 옵션을 확인하고, `--dry-run`이 지원되면 갱신 예정 상태를 조회한다.
 
