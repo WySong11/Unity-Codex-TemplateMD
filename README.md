@@ -19,3 +19,8 @@ Unity + Codex development rules and CLI integration templates
 ## Codex CLI 명령어 가이드
 
 - [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): 자주 쓰는 명령어, 전체 공개 CLI 명령, TUI 슬래시 명령, 하위 명령·옵션, Unity/Windows 예제를 검색·복사할 수 있는 한국어 참고서 (2026-12-04 검토).
+
+## Unity CLI 1.3.0 호환성
+
+- [Unity 도구 규칙](MD/UNITY_TOOLING.md): 1.3.0의 Skill 이름 변경과 `unity skill list --format json` 상태 정보, Cloud Build 사전 검증, Unity 7 JSON 응답 구조, CI 및 네트워크 오류 처리.
+- [UnityCodexSetup 실행 및 진단](Batch/UnityCodexSetup_README.md): 설치된 CLI가 1.3.0 이상이면 Skill별 `version`/`modified`/`current`/`behind`를 읽기 전용으로 점검합니다. 기존 사용자 편집 Skill을 자동 삭제하거나 다시 설치하지 않습니다.
