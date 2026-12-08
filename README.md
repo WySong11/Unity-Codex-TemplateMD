@@ -6,6 +6,11 @@ Unity + Codex development rules and CLI integration templates
 - [CodexDefaultConfig.bat](Batch/CodexDefaultConfig.bat): 저장소의 `.codex/config.toml`을 사용자 기본 설정으로 적용합니다. 기존 설정이 있으면 확인 후 백업합니다.
 - [설치 방법 및 주의사항](Batch/CodexDefaultConfig_README.md): 실행 방법, 설정 우선순위, PC별 경로 관련 주의사항.
 
+## Windows Codex CLI Stable 업데이트 (선택 메뉴)
+
+- [CodexCLIUpdate.bat](Batch/CodexCLIUpdate.bat) + [CodexCLIUpdate.ps1](Batch/CodexCLIUpdate.ps1): 더블클릭 시 **1. 버전 확인 / 2. 업데이트 / 3. 종료** 메뉴가 표시됩니다. 실제 업데이트는 기존 안전 검사 후 사용자 `Y/yes` 동의가 있어야 실행됩니다.
+- [CodexCLIUpdate 사용 설명서](Batch/CodexCLIUpdate_README.md): 명령줄의 `-Action Check` 및 `-Action Update`는 메뉴 없이 기존 방식으로 동작하며 종료 코드를 유지합니다.
+
 ## Codex PowerShell Sandbox 진단
 
 - [CodexSandboxTest.bat](Batch/CodexSandboxTest.bat) + [CodexSandboxTest.ps1](Batch/CodexSandboxTest.ps1): Codex 셸에서 Workspace 파일 생성·읽기·삭제와 오류 보고를 검사하는 도구입니다.
