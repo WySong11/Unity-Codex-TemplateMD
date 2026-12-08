@@ -6,7 +6,7 @@ Codex CLI는 Unity CLI와 **별도 프로그램**입니다. 실행 중인 Codex�
 
 | 파일 | 용도 |
 |---|---|
-| `CodexCLIUpdate.bat` | Windows PowerShell 5.1을 호출하는 더블클릭/명령줄 진입점 |
+| `CodexCLIUpdate.bat` | **더블클릭 시 1/2/3 선택 메뉴**, 명령줄 인수 지정 시 기존 자동화용 직접 실행 |
 | `CodexCLIUpdate.ps1` | 설치된 CLI와 OpenAI의 GitHub 최신 Stable을 비교하고, 명시적 요청 시 공식 `codex update` 실행 |
 | `CodexCLIUpdate_README.md` | 실행법, 종료 코드 및 안전 기준 |
 
@@ -15,7 +15,7 @@ BAT와 PS1은 **같은 폴더**에 둡니다. BAT은 UTF-8 without BOM + CRLF, P
 ## 사용 방법
 
 ```bat
-REM 가장 쉬운 방법: 파일 더블클릭 (기본 Check, 읽기 전용)
+REM 가장 쉬운 방법: 파일 더블클릭 (대화형 1/2/3 메뉴)
 Batch\CodexCLIUpdate.bat
 
 REM 새 Stable 출시 여부만 조회
@@ -24,6 +24,27 @@ Batch\CodexCLIUpdate.bat -Action Check
 REM Codex 작업을 끝내고 모든 세션을 종료한 뒤, 별도 PowerShell에서 실행
 Batch\CodexCLIUpdate.bat -Action Update
 ```
+
+### 더블클릭 메뉴 (인수를 주지 않고 실행)
+
+```text
+==================================================
+   Codex CLI Stable Maintenance
+==================================================
+  [1] Check installed / latest Stable version
+  [2] Update Codex CLI (requires confirmation)
+  [3] Exit
+==================================================
+Select [1/2/3]:
+```
+
+- **1번 확인:** 기존 `-Action Check`와 동일한 **읽기 전용** 조회만 수행합니다. 업데이트가 발견되면 내부 종료 코드 `2`를 반환하지만 설치하지 않습니다.
+- **2번 업데이트:** 기존 `-Action Update`를 실행합니다. 설치 경로·실행 중인 Codex 프로세스·공식 `codex update` 지원 여부를 검사하고, **PowerShell의 별도 `y/yes` 확인을 통과한 경우에만** 설치를 시도합니다. 다른 입력은 취소입니다.
+- **3번 종료:** 마지막 실행 작업의 종료 코드를 유지하며 배치를 종료합니다. 메뉴에서 아무 작업도 실행하지 않았다면 `0`입니다.
+- 1번 또는 2번 작업이 끝나면 종료 코드가 표시됩니다. 키를 눌러 메뉴로 돌아가 다른 작업을 선택할 수 있습니다.
+- **명령줄 직접 실행은 호환 유지:** `CodexCLIUpdate.bat -Action Check` 또는 `-Action Update`로 실행하면 **메뉴나 일시정지 없이** 기존 PowerShell 로직의 종료 코드를 그대로 전달합니다. 스크립트/CI에서는 명령줄 모드를 사용하세요.
+
+**중요:** Codex CLI를 실행 중인 터미널이나 Codex 세션 안에서 2번을 선택하는 것은 권장하지 않습니다. 세션을 저장·종료하고 **독립된 Windows 터미널 또는 탐색기에서** 업데이트를 실행하세요.
 
 ### Check
 
@@ -69,4 +90,4 @@ Check는 인터넷/공식 GitHub API에 접근할 수 있어야 합니다. API �
 - [공식 Codex Stable 릴리스](https://github.com/openai/codex/releases/latest)
 - [도구 관리 공통 정책](../MD/UNITY_TOOLING.md)
 
-**검증 상태:** GitHub에서 파일·형식·정적 분기를 확인했으며, 실제 Windows PowerShell에서 Codex 업데이트/프로세스 충돌 테스트는 아직 수행되지 않았습니다. 업데이트 전에는 Check로 조회하고 실행 파일 경로를 확인하세요.
+**검증 상태:** GitHub에서 메뉴의 분기·명령줄 인수 전달·종료 코드·파일 형식을 정적 확인했습니다. 실제 Windows CMD/PowerShell의 메뉴 입력과 Codex 설치 업데이트/프로세스 충돌은 아직 실행 검증하지 못했습니다. 업데이트 전에는 Check로 조회하고 실행 파일 경로를 확인하세요.
