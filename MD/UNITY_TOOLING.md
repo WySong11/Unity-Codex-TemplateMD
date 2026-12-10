@@ -89,7 +89,28 @@ Windows PowerShell에서 실제로 **Codex CLI 작업을 시작하기 전** 별�
 .\Batch\CodexCLIUpdate.bat -Action Update
 ```
 
-공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest).
+공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest), [0.175.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Codex CLI 한국어 HTML 가이드](../Codex_CLI_명령어_가이드.html).
+
+### 3.3. Codex CLI 0.175.0 이후 명령·설정 호환성
+
+> 검토 기준: 2026-12-09에 공개된 [Codex CLI 0.175.0 공식 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.175.0). 이 절은 **Codex CLI** 변경사항이며 Unity CLI 1.3.0의 `unity ...` 명령과 혼동하지 않는다.
+
+- **삭제된 최상위 명령:** Codex CLI 0.175.0에서는 `codex cloud`와 `codex apply`를 제거했다. 기존 BAT·PowerShell·CI·Harness에서 두 명령(예: `codex cloud list`·`codex cloud exec`)을 호출하면 중단될 수 있다. 비대화형 **Cloud 작업 실행**은 `codex exec --cloud`로 이전하고, 과거 `codex apply`의 로컬 변경 적용을 다른 명령이 동일하게 지원한다고 추측하지 않는다. 적용 절차는 새 공식 도움말을 확인한다.
+- **Cloud 작업의 선행조건:** `codex exec --cloud`는 저장된 ChatGPT 인증을 사용하며, `--cloud-env`로 Cloud 환경을 지정하거나 현재 GitHub origin에서 프로젝트를 추론할 수 있다. 기존 Cloud 스레드도 식별자(UUID)로 재개할 수 있으나, 정확한 인수와 지원 범위는 설치된 `codex exec --help`를 확인한다. `--json`은 JSONL 스트리밍에 사용한다. 입력·승인 요구 또는 완료 결과 복원 실패 시 비대화형 호출이 오류로 끝날 수 있으므로 **종료 코드와 이벤트 결과를 확인하고, 이미 제출된 작업을 무조건 다시 실행하지 않는다.**
+- **로컬 Unity와 Cloud 구분:** Cloud 실행은 사용자 PC에서 실행 중인 Unity Editor에 자동으로 연결되지 않는다. `unity status`, `unity command` 및 로컬 컴파일·콘솔·EditMode/PlayMode 테스트를 Cloud 실행 결과만으로 통과 처리하지 않는다. 로컬 Unity의 검증·Git 전달은 이 문서와 `BUILD.md`·`GIT.md`를 유지한다.
+- **`-c` / `--config` 제한:** 0.175.0부터 두 옵션은 **폐기 예정(deprecated)**이며 허용된 *레거시 설정 키*로만 제한된다. 허용되지 않은 키는 `--strict-config`를 사용하지 않아도 오류가 날 수 있다(일부 app-server 경로는 별도 처리). 새로운 설정이나 범용 TOML 덮어쓰기를 `-c KEY=VALUE`에 의존하지 않는다. 옵션으로 제공되는 값은 해당 전용 플래그를 사용하고, 지속 설정은 사용자/프로젝트의 `config.toml`을 **현재 내용·우선순위·적용 경로 확인 후** 변경한다. **대문자 `-C`(작업 디렉터리 지정)는 소문자 `-c`와 서로 다른 옵션**이다. 기존 `-c` 명령을 무조건 실패나 무조건 지원으로 판정하지 말고, 실제 허용 키와 종료 코드를 확인한다.
+- **TUI·Git·Plugin 개선:** `[tui]`의 `max_conversation_width = 100`은 선택적 화면 너비 제한이며 사용자 요청 없이 설정을 변경하지 않는다. `/diff`는 하위 폴더에서도 Worktree 전체의 Staged·Unstaged·Untracked 변경을 보여 주지만 **Stage 범위/변경 소유권/Push 안전 검증을 대체하지 않는다.** Agent Plugin의 `plugin.json` Hook 선언은 기존 Hook 승인 정책에 따르며 자동 권한 확대 또는 Hook 설치를 허용하지 않는다.
+
+변경 전 사용 명령 확인(별도 업데이트·배포·설정 변경 없음):
+
+```powershell
+codex --version
+codex --help
+codex exec --help
+codex plugin --help
+```
+
+관련 공식 근거: [릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Cloud exec 도입 PR #65586](https://github.com/openai/codex/pull/65586), [설정 옵션 제한 PR #65357](https://github.com/openai/codex/pull/65357). 사용자 PC의 실제 Codex CLI·Cloud 인증·Unity Editor 연결 상태를 이 문서 수정만으로 검증했다고 표시하지 않는다.
 
 ## 4. Unity CLI 최신 확인 및 업데이트
 
@@ -347,6 +368,8 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 - 2026-12-03에 사용자가 제공한 `unity changelog --target 1.2.0` 원문을 기준으로 `preflight`, 폐기 예정 경고, 명령 목록·Plugin 확장, CI/Automation 오류 처리 변경을 반영했다. 실제 Windows CLI 1.2.0·Editor 연결 실행 검증을 완료했다는 뜻은 아니다.
 
 - 2026-12-04에 사용자가 제공한 `unity changelog --target 1.3.0`을 기준으로 Skill 이름 변경, `skill list` 버전·수정 상태, Cloud Build 사전 검증, Unity 7.0 Editor JSON, 프록시·Doctor·CI 동작을 반영했다. 실제 사용자 Windows CLI·Editor 연동 검증을 수행한 것은 아니다.
+
+- 2026-12-10에 [Codex CLI 0.175.0 공식 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.175.0)와 관련 PR을 기준으로 제거된 Cloud/Apply 명령, `-c`/`--config` 레거시 키 제한, `exec --cloud` 비대화형 Cloud 실행, `/diff` 범위 확장, Plugin Hook 승인 규칙을 3.3절에 반영했다. 실제 Windows Codex CLI 실행·Cloud 계정·Unity Editor 검증을 완료했다는 의미는 아니다.
 
 검토 기준 버전은 문서 작성 당시의 명령어 검증 이력이며, 실제 작업 시 사용할 CLI 버전을 고정하거나 자동 업데이트를 제한하지 않는다.
 
