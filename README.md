@@ -23,7 +23,7 @@ Unity + Codex development rules and CLI integration templates
 
 ## Codex CLI 명령어 가이드
 
-- [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): 자주 쓰는 명령어, 전체 공개 CLI 명령, TUI 슬래시 명령, 하위 명령·옵션, Unity/Windows 예제를 검색·복사할 수 있는 한국어 참고서 (2026-12-04 검토).
+- [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): **Codex CLI 0.175.0 기준**, 폐기된 Cloud/Apply 명령 및 `-c` 설정 제한을 반영했습니다. 자주 쓰는 명령어, 공개 CLI 명령, TUI 슬래시 명령, 하위 명령·옵션, Unity/Windows 예제를 검색·복사할 수 있는 한국어 참고서 (2026-12-10 검토).
 
 ## Unity CLI 1.3.0 호환성
 
