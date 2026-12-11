@@ -89,7 +89,7 @@ Windows PowerShell에서 실제로 **Codex CLI 작업을 시작하기 전** 별�
 .\Batch\CodexCLIUpdate.bat -Action Update
 ```
 
-공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest), [0.175.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Codex CLI 한국어 HTML 가이드](../Codex_CLI_명령어_가이드.html).
+공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest), [0.177.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.177.0), [0.176.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.176.0), [0.175.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Codex CLI 한국어 HTML 가이드](../Codex_CLI_명령어_가이드.html).
 
 ### 3.3. Codex CLI 0.175.0 이후 명령·설정 호환성
 
@@ -111,6 +111,49 @@ codex plugin --help
 ```
 
 관련 공식 근거: [릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Cloud exec 도입 PR #65586](https://github.com/openai/codex/pull/65586), [설정 옵션 제한 PR #65357](https://github.com/openai/codex/pull/65357). 사용자 PC의 실제 Codex CLI·Cloud 인증·Unity Editor 연결 상태를 이 문서 수정만으로 검증했다고 표시하지 않는다.
+
+### 3.4. Codex CLI 0.176.0~0.177.0 승인·JSONL·Hook·관측 호환성
+
+> 검토 기준: [Codex CLI 0.176.0](https://github.com/openai/codex/releases/tag/rust-v0.176.0) 및 [0.177.0](https://github.com/openai/codex/releases/tag/rust-v0.177.0) 공식 릴리스. 아래 기능은 Codex CLI·TUI 및 연결 서비스의 변경사항이다. Unity CLI/Unity Editor의 버전이나 프로젝트 검증 결과와 혼동하지 않는다.
+
+#### 3.4.1. 승인 요청 대상과 기존 TemplateMD 설정 (0.176.0)
+
+- 0.176.0부터 **승인 요청의 기본 처리 대상은 사용자 직접 검토**이다. 자동 검토를 계속 선택하려면 `approvals_reviewer` 설정을 명시적으로 확인한다. 현재 이 템플릿의 `.codex/config.toml`에는 `approval_policy = "on-request"` 및 `approvals_reviewer = "auto_review"`가 이미 명시되어 있으므로 **0.177.0 호환성만을 이유로 임의 변경하거나 삭제하지 않는다.**
+- 자동 검토 설정이 존재한다는 사실만으로 현재 실행 중인 세션·IDE 확장·Cloud 환경에 동일하게 적용된다고 단정하지 않는다. 새로운 세션에서 `/status` 또는 `/debug-config` 등 설치본이 제공하는 실제 상태 확인 기능으로 **설정 계층, 실제 승인 담당 및 Sandbox 적용값**을 확인한다.
+- 사용자 직접 승인·자동 검토·도구별 권한 및 조직 정책은 서로 다른 제어 계층이다. 자동 검토가 켜져 있어도 파괴적 변경, 다른 프로젝트 변경, 보안 우회, 사용자 승인 범위 밖의 작업을 자동 허용하지 않는다. `AGENTS.md`의 권한 규칙과 `GIT.md`의 Stage·Commit·Push 안전 기준을 유지한다.
+- 0.176.0의 선택적 `config_tools` 기능은 활성화된 환경에서 **추론 강도·서브에이전트 제한**을 세션별로 수정하거나 기본값으로 저장할 수 있다. 실제 기능 활성화 여부를 확인하고, 모델 제안만으로 저장된 사용자 설정이나 권한을 변경하지 않는다. 기존 3.3절의 `-c` / `--config` 제한을 우회하는 용도로 간주하지 않는다.
+
+#### 3.4.2. `codex exec --json` 출력과 Harness 파서 (0.176.0)
+
+- `codex exec --json`의 JSONL 출력에 **메시지 진행 단계(message phases)** 및 **하위 에이전트 생성(subagent creation)** 이벤트가 추가됐다. 이전 이벤트 집합만 허용한 Harness·CI·PowerShell 파서는 신규 이벤트의 존재를 이유로 전체 실행을 무조건 실패시키지 않는다.
+- JSONL은 **한 줄에 JSON 객체 하나**인 스트림으로 취급한다. 각 이벤트의 `type`·데이터 구조는 실제 설치본의 출력과 공식 문서를 기준으로 확인한다. 새 이벤트나 선택 필드가 나타나면 가능한 범위에서 안전하게 처리하며, 알 수 없는 이벤트는 민감정보를 제외해 기록하고 이후 검토 대상으로 분류한다. **모든 이벤트에 특정 필드가 있다고 가정하거나 출력 문자열만으로 파싱하지 않는다.**
+- **작업 실행 성공**, **서브에이전트 생성**, **최종 답변 출력**, **Unity 컴파일/테스트 통과**는 서로 다른 상태다. 종료 코드와 명시적 작업 결과, 필요 시 `BUILD.md`에 따른 Unity 테스트를 각각 검증한다. 비대화형 승인·인증 실패나 Git 리뷰 대상 확인 실패(0.176.0의 `codex exec review` 종료 오류 포함)를 종료 코드와 오류 로그로 구분한다.
+- 자동화 로그에는 인증 토큰, MCP 자격증명, 사용자 입력, 프로젝트 비밀정보 및 민감한 경로를 평문으로 수집하지 않는다. 로그 보관·공유·Git 추적은 기존 보안 정책에 따른다.
+
+#### 3.4.3. Cloud Plugin·MCP·Windows 환경 (0.176.0~0.177.0)
+
+- 0.177.0의 `/plugins`는 **Cloud에서 설치된 ChatGPT Plugin을 검색·자동완성하여 멘션**할 수 있는 기능이다. 터미널의 `codex plugin` 계열이나 Unity CLI의 `unity plugin` 계열과 구분한다. Cloud에 Plugin이 보이는 사실만으로 로컬 Windows/Unity Editor Plugin 설치, Skill 활성화, MCP 연결 또는 권한 승인까지 완료됐다고 판단하지 않는다.
+- 0.176.0부터 HTTP·stdio discovery를 거부하는 일부 구형 MCP 서버 연결과 Windows의 깊은 저장소 경로에서 Plugin 설치를 개선했다. 실제 실패 증상이 있으면 `codex mcp list`, `codex plugin list`, 공식 진단 로그 및 해당 도구의 설치 상태를 확인한다. 문제 재현 없이 무조건 재등록·재설치하지 않는다.
+- 0.177.0에서는 느린 환경의 **프로젝트 지침 로딩에 최대 5분**을 허용하도록 개선했다. 이는 모든 외부 Plugin/Unity MCP 연결이 5분 안에 성공한다는 보장이 아니며, 지침 로딩이 됐다는 사실만으로 Unity 작업 검증이 끝난 것이 아니다.
+
+#### 3.4.4. Hook·Worker Sandbox·관측 신호 (0.177.0)
+
+- 0.177.0에서 **Hook 제어 셸·패치 인수가 모델 메타데이터로 유출되는 문제**가 수정되고, Worker 재개 시 Workspace 메타데이터에 대한 Sandbox 보호가 유지되도록 개선됐다. Hook이 등록되었거나 Worker가 재개됐다는 사실을 권한 승격 또는 자동 테스트 성공으로 판단하지 않는다.
+- **관리형 OpenTelemetry Gateway**를 통한 로그·메트릭·Trace 내보내기가 추가됐다. 기존 인증 활용은 실제 관리형 Gateway 및 조직 정책이 허용되는 경우에 한정된다. 수집 대상과 전송 범위, 자격증명·민감정보 처리, 보존 정책 및 비용을 확인하지 않고 이 템플릿의 `config.toml`에 exporter를 자동 추가하거나 활성화하지 않는다.
+- 대화·사이드 채팅·Command Center 간 전환, Ctrl/Vim 입력 및 Worker 복구 안정성이 향상되더라도 **세션·MCP 연결·Unity Editor 검증 상태가 완전히 복원된다고 가정하지 않는다.** 필요한 경우 해당 프로젝트의 현재 상태만 읽기 전용으로 재확인한다.
+
+읽기 전용 호환성 점검 명령 예시(실제 자동화 실행·환경 설정 변경은 포함하지 않음):
+
+```powershell
+codex --version
+codex --help
+codex exec --help
+codex features list
+codex mcp list
+codex plugin list
+```
+
+관련 공식 근거: [0.176.0 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.176.0) · [0.177.0 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.177.0). 이 문서 추가는 사용자 Windows PC의 CLI 업데이트, Cloud 인증 확인, MCP 연결 및 Unity Editor 테스트 실행을 의미하지 않는다.
 
 ## 4. Unity CLI 최신 확인 및 업데이트
 
@@ -370,6 +413,8 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 - 2026-12-04에 사용자가 제공한 `unity changelog --target 1.3.0`을 기준으로 Skill 이름 변경, `skill list` 버전·수정 상태, Cloud Build 사전 검증, Unity 7.0 Editor JSON, 프록시·Doctor·CI 동작을 반영했다. 실제 사용자 Windows CLI·Editor 연동 검증을 수행한 것은 아니다.
 
 - 2026-12-10에 [Codex CLI 0.175.0 공식 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.175.0)와 관련 PR을 기준으로 제거된 Cloud/Apply 명령, `-c`/`--config` 레거시 키 제한, `exec --cloud` 비대화형 Cloud 실행, `/diff` 범위 확장, Plugin Hook 승인 규칙을 3.3절에 반영했다. 실제 Windows Codex CLI 실행·Cloud 계정·Unity Editor 검증을 완료했다는 의미는 아니다.
+
+- 2026-12-11에 OpenAI Codex CLI 0.176.0·0.177.0 공식 릴리스 노트에 따라 **사용자 직접 승인 기본값, 명시적 `approvals_reviewer`, `exec --json` 메시지 단계·하위 에이전트 이벤트, 조건부 `config_tools`, Cloud `/plugins`, Hook/Sandbox 보호, 관리형 OpenTelemetry Gateway 및 프로젝트 지침 로딩 변경**을 3.4절에 반영했다. 자동화 스크립트·config.toml 설정·실제 Codex 설치본을 변경하거나 Windows/Unity 실행 테스트를 수행한 것은 아니다.
 
 검토 기준 버전은 문서 작성 당시의 명령어 검증 이력이며, 실제 작업 시 사용할 CLI 버전을 고정하거나 자동 업데이트를 제한하지 않는다.
 
