@@ -23,7 +23,8 @@ Unity + Codex development rules and CLI integration templates
 
 ## Codex CLI 명령어 가이드
 
-- [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): **Codex CLI 0.175.0 기준**, 폐기된 Cloud/Apply 명령 및 `-c` 설정 제한을 반영했습니다. 자주 쓰는 명령어, 공개 CLI 명령, TUI 슬래시 명령, 하위 명령·옵션, Unity/Windows 예제를 검색·복사할 수 있는 한국어 참고서 (2026-12-10 검토).
+- [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): **Codex CLI 0.177.0 기준(0.176.0 포함)**. 기존 0.175.0 Cloud/Apply 명령 폐기 및 `-c` 설정 제한을 보존하면서, 승인 기본값, `codex exec --json` 이벤트, Cloud `/plugins`, 관리형 OpenTelemetry 및 Hook·Sandbox 개선을 추가했습니다. 검색·복사 및 Unity/Windows 예제 제공 (2026-12-11 검토).
+- [Codex CLI 호환성 및 도구 정책](MD/UNITY_TOOLING.md): **3.3절**(0.175.0 이전 명령 폐기)과 **3.4절**(0.176.0~0.177.0 승인·JSONL·Plugin·보안·관측). 기존 `.codex/config.toml`의 `approvals_reviewer = "auto_review"` 및 업데이트 BAT/PS1은 변경하지 않았습니다.
 
 ## Unity CLI 1.3.0 호환성
 
