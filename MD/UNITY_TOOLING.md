@@ -1,6 +1,6 @@
-# Unity CLI · MCP · Pipeline 사전 점검 규칙
+# Unity CLI · MCP · Pipeline · Editor 도구 관리 규칙
 
-이 문서는 [AGENTS.md](../AGENTS.md)가 참조하는 Unity 도구 관리 상세 지침이다. 실제 Unity 작업 세션의 최초 점검과 필요한 재점검 절차를 정의한다. 파일 자체가 명령을 실행하거나 백그라운드에서 업데이트하지는 않는다. AGENTS.md는 Unity 프로젝트 루트에 두고 이 문서는 프로젝트 루트의 MD/ 폴더에 둔다. 아래 명령은 별도 표시가 없으면 Unity 프로젝트 루트에서 실행한다.
+이 문서는 [AGENTS.md](../AGENTS.md)가 참조하는 **Unity CLI·MCP·Pipeline·Editor** 상세 지침이다. **Codex CLI 자체의 승인·설정·Sandbox·JSONL·Plugin·Hook·관측은 [CODEX_TOOLING.md](CODEX_TOOLING.md)가 담당한다.** 실제 Unity 작업 세션의 최초 점검과 필요한 재점검 절차를 정의한다. 파일 자체가 명령을 실행하거나 백그라운드에서 업데이트하지는 않는다. AGENTS.md는 Unity 프로젝트 루트에 두고 이 문서는 프로젝트 루트의 MD/ 폴더에 둔다. 아래 명령은 별도 표시가 없으면 Unity 프로젝트 루트에서 실행한다.
 
 ## 1. 목적과 실행 시점
 
@@ -13,7 +13,7 @@
 - 설치·업데이트·연결 복구 직후의 검증은 해당 점검 절차의 일부이므로 완료까지 수행한다.
 - 최신 버전 번호를 문서에 고정하지 않는다. 실행 시 공식 업데이트 정보와 패키지 레지스트리를 조회한다.
 - 정상적인 CLI/Pipeline 설치·업데이트 및 누락된 Unity MCP 등록은 이 지침에 따라 진행한다. 사용자가 업데이트 금지나 특정 버전·커밋으로 재현을 지시하면 그 지시를 우선하고, 보류 항목을 보고한다. 실행 환경의 권한 제한이나 조직 정책을 우회하지 않는다.
-- 업데이트 대상은 Unity CLI, CLI 내장 Unity MCP, 현재 프로젝트의 com.unity.pipeline이다. Unity Editor, Hub, Codex 및 다른 프로젝트·패키지의 업그레이드는 별도 작업이다. **Codex CLI 자체는 3.2절의 별도 세션 안전 정책으로 관리**하며, 실행 중인 Codex 세션에서 자동 최신화하지 않는다.
+- 업데이트 대상은 Unity CLI, CLI 내장 Unity MCP, 현재 프로젝트의 com.unity.pipeline이다. Unity Editor, Hub, Codex 및 다른 프로젝트·패키지의 업그레이드는 별도 작업이다. **Codex CLI 자체는 [CODEX_TOOLING.md](CODEX_TOOLING.md)의 독립 유지보수·승인 정책으로 관리**하며, 실행 중인 Codex 세션에서 자동 최신화하지 않는다.
 
 ## 2. 공통 원칙
 
@@ -25,7 +25,9 @@
 6. 최신 조회 실패는 “최신”이 아니라 “확인 불가”로 보고한다. 캐시만으로 온라인 최신 확인을 완료했다고 판단하지 않는다.
 7. Unity CLI 신규 설치와 기존 설치의 갱신은 공식 최신 stable 릴리스를 사용한다. 프리릴리스가 설치돼 있으면 4절에 따라 stable로 전환한다. Pipeline은 공식 레지스트리에서 CLI가 선택하는 최신을 사용한다. experimental 패키지 버전이 선택되면 결과에 표시한다.
 
-## 3. 실행 환경과 설치 확인
+## 3. Unity CLI 실행 환경 및 사전 진단
+
+### 3.1. 실행 파일·버전·프로젝트 경로 확인
 
 Windows PowerShell 예시다. **실제 Unity 프로젝트 루트에서 실행**한다. Unity 프로젝트가 VS Code Workspace나 Git 저장소의 하위 폴더에 있다면 먼저 그 프로젝트 루트로 이동한다. 현재 폴더를 확인하지 않고 다른 프로젝트에 명령을 실행하지 않는다.
 
@@ -56,7 +58,7 @@ Get-Command codex -All -ErrorAction SilentlyContinue
 - codex 실행 파일이 없더라도 IDE 확장이 없는 것은 아니다. 공식 Plugin 및 MCP 설정은 IDE의 실제 실행 환경에서 확인하며, CLI 검증 불가는 별도로 보고한다.
 - 이 문서는 도구 점검 지침이다. Unity 공식 Codex Plugin의 신규 설치 또는 재설치는 `AGENTS.md` 3절에 따라 별도 사용자 요청·승인이 필요하며, 사전 점검을 계기로 자동 설치하지 않는다.
 
-### 3.1. Unity CLI 1.2.0 통합 진단 (`preflight`)
+### 3.2. 통합 환경 진단 (`preflight`)
 
 CLI 버전을 확인한 후 1.2.0 이상에서 `unity preflight`로 로그인 계정·조직·라이선스·설치된 Editor·Editor 약관 상태를 **읽기 전용**으로 확인할 수 있다. CLI 업데이트와 별도로 인증·라이선스 설정을 임의로 변경하지 않는다.
 
@@ -68,92 +70,11 @@ unity preflight
 - **종료 19**는 일부 섹션 조회 실패, **종료 6**은 모든 섹션 조회 실패이다. 조회 가능한 결과를 유지하면서 미확인 항목은 개별 상태 명령으로 확인한다.
 - 계정·조직·라이선스 정보가 담긴 출력은 민감할 수 있으므로 로그·History·Git에 원문을 자동 저장하지 않는다.
 
-### 3.2. Codex CLI Stable 확인·업데이트 (Unity CLI와 별도 관리)
+### Codex CLI 관련 작업의 문서 선택
 
-- Codex CLI는 **현재 작업을 수행 중인 에이전트 자체**이므로 4절의 Unity CLI/Pipeline 자동 최신화 대상이 **아니다**. 작업 중 `codex update`를 실행하거나 실행 중인 Codex 프로세스를 강제 종료·자동 재시작하지 않는다.
-- Codex CLI 확인은 **새 Codex 세션 시작 전 유지보수 시점**, 사용자가 직접 요청한 경우, 또는 Codex CLI의 호환성 오류·업데이트 안내가 실제로 나타난 경우에만 수행한다. 기존 실행 중인 Unity 구현 작업마다 반복 조회하지 않는다.
-- Codex 시작 시 업데이트 배너는 기본 Codex의 `check_for_update_on_startup` 기능으로 표시될 수 있다. **알림은 설치 완료나 즉시 업데이트 의무를 의미하지 않는다.** 설정 파일의 이 항목은 사용자 정책을 확인한 뒤 관리하며 이 템플릿이 자동으로 수정하지 않는다.
-- Windows 전용 독립 도구 [`Batch/CodexCLIUpdate.bat`](../Batch/CodexCLIUpdate.bat) 및 [사용 설명서](../Batch/CodexCLIUpdate_README.md)를 제공한다. 기본 `-Action Check`는 읽기 전용, `-Action Update`는 모든 Codex 세션 종료 후 **별도 터미널에서 사용자 명시적 승인 하에만** 실행한다.
-- 실제 Codex CLI는 `Get-Command codex -All`, `codex --version`으로 확인한다. 공식 GitHub `openai/codex`의 `releases/latest`를 최신 **Stable 후보**로 확인하며, 온라인 조회 실패나 불명확한 태그는 `확인 불가`로 보고한다. 프리릴리스·설치 경로 중복·버전 고정 및 조직 정책을 자동 변경하지 않는다.
-- 설치 방식마다 업데이트 방법이 다를 수 있다. 확인된 설치본이 지원하는 `codex update`를 사용하며, 지원하지 않으면 **자동으로 npm/winget/Store/설치 스크립트로 갈아타지 않고** 공식 가이드와 실제 설치 방식에 따라 별도 조치한다. 사용자 PC의 VS Code 확장·Codex 데스크톱 앱·앱 번들 런타임은 CLI 업데이트와 구분한다.
-- 업데이트 전 실행 중인 Codex 프로세스와 작업·미저장 상태를 확인하고, 완료 후 **새 PowerShell에서** `codex --version`을 재검증한다. 이전 대화는 사용자가 필요할 때 `codex resume`으로 다시 열 수 있지만 세션의 실행 중 작업이나 앱·MCP 연결이 동일하게 복원된다고 보장하지 않는다.
-- 이 관리 규칙은 **Codex가 자신을 실행 중인 세션에서 업데이트·종료·재시작하라는 지시가 아니다.** 업데이트 알림이 발견되어도 현재 사용자 작업은 가능한 범위에서 마치고, 업데이트 보류 또는 확인 불가 상태를 보고한다.
-
-Windows PowerShell에서 실제로 **Codex CLI 작업을 시작하기 전** 별도 터미널로 점검하는 예시:
-
-```powershell
-# TemplateMD 저장소 루트에서 실행
-.\Batch\CodexCLIUpdate.bat -Action Check
-
-# 기존 Codex 세션을 안전하게 종료한 후 유지보수 시점에만 실행
-.\Batch\CodexCLIUpdate.bat -Action Update
-```
-
-공식 참고: [Codex CLI 명령어](https://learn.chatgpt.com/docs/cli/reference), [Codex GitHub Releases](https://github.com/openai/codex/releases/latest), [0.177.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.177.0), [0.176.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.176.0), [0.175.0 릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Codex CLI 한국어 HTML 가이드](../Codex_CLI_명령어_가이드.html).
-
-### 3.3. Codex CLI 0.175.0 이후 명령·설정 호환성
-
-> 검토 기준: 2026-12-09에 공개된 [Codex CLI 0.175.0 공식 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.175.0). 이 절은 **Codex CLI** 변경사항이며 Unity CLI 1.3.0의 `unity ...` 명령과 혼동하지 않는다.
-
-- **삭제된 최상위 명령:** Codex CLI 0.175.0에서는 `codex cloud`와 `codex apply`를 제거했다. 기존 BAT·PowerShell·CI·Harness에서 두 명령(예: `codex cloud list`·`codex cloud exec`)을 호출하면 중단될 수 있다. 비대화형 **Cloud 작업 실행**은 `codex exec --cloud`로 이전하고, 과거 `codex apply`의 로컬 변경 적용을 다른 명령이 동일하게 지원한다고 추측하지 않는다. 적용 절차는 새 공식 도움말을 확인한다.
-- **Cloud 작업의 선행조건:** `codex exec --cloud`는 저장된 ChatGPT 인증을 사용하며, `--cloud-env`로 Cloud 환경을 지정하거나 현재 GitHub origin에서 프로젝트를 추론할 수 있다. 기존 Cloud 스레드도 식별자(UUID)로 재개할 수 있으나, 정확한 인수와 지원 범위는 설치된 `codex exec --help`를 확인한다. `--json`은 JSONL 스트리밍에 사용한다. 입력·승인 요구 또는 완료 결과 복원 실패 시 비대화형 호출이 오류로 끝날 수 있으므로 **종료 코드와 이벤트 결과를 확인하고, 이미 제출된 작업을 무조건 다시 실행하지 않는다.**
-- **로컬 Unity와 Cloud 구분:** Cloud 실행은 사용자 PC에서 실행 중인 Unity Editor에 자동으로 연결되지 않는다. `unity status`, `unity command` 및 로컬 컴파일·콘솔·EditMode/PlayMode 테스트를 Cloud 실행 결과만으로 통과 처리하지 않는다. 로컬 Unity의 검증·Git 전달은 이 문서와 `BUILD.md`·`GIT.md`를 유지한다.
-- **`-c` / `--config` 제한:** 0.175.0부터 두 옵션은 **폐기 예정(deprecated)**이며 허용된 *레거시 설정 키*로만 제한된다. 허용되지 않은 키는 `--strict-config`를 사용하지 않아도 오류가 날 수 있다(일부 app-server 경로는 별도 처리). 새로운 설정이나 범용 TOML 덮어쓰기를 `-c KEY=VALUE`에 의존하지 않는다. 옵션으로 제공되는 값은 해당 전용 플래그를 사용하고, 지속 설정은 사용자/프로젝트의 `config.toml`을 **현재 내용·우선순위·적용 경로 확인 후** 변경한다. **대문자 `-C`(작업 디렉터리 지정)는 소문자 `-c`와 서로 다른 옵션**이다. 기존 `-c` 명령을 무조건 실패나 무조건 지원으로 판정하지 말고, 실제 허용 키와 종료 코드를 확인한다.
-- **TUI·Git·Plugin 개선:** `[tui]`의 `max_conversation_width = 100`은 선택적 화면 너비 제한이며 사용자 요청 없이 설정을 변경하지 않는다. `/diff`는 하위 폴더에서도 Worktree 전체의 Staged·Unstaged·Untracked 변경을 보여 주지만 **Stage 범위/변경 소유권/Push 안전 검증을 대체하지 않는다.** Agent Plugin의 `plugin.json` Hook 선언은 기존 Hook 승인 정책에 따르며 자동 권한 확대 또는 Hook 설치를 허용하지 않는다.
-
-변경 전 사용 명령 확인(별도 업데이트·배포·설정 변경 없음):
-
-```powershell
-codex --version
-codex --help
-codex exec --help
-codex plugin --help
-```
-
-관련 공식 근거: [릴리스 노트](https://github.com/openai/codex/releases/tag/rust-v0.175.0), [Cloud exec 도입 PR #65586](https://github.com/openai/codex/pull/65586), [설정 옵션 제한 PR #65357](https://github.com/openai/codex/pull/65357). 사용자 PC의 실제 Codex CLI·Cloud 인증·Unity Editor 연결 상태를 이 문서 수정만으로 검증했다고 표시하지 않는다.
-
-### 3.4. Codex CLI 0.176.0~0.177.0 승인·JSONL·Hook·관측 호환성
-
-> 검토 기준: [Codex CLI 0.176.0](https://github.com/openai/codex/releases/tag/rust-v0.176.0) 및 [0.177.0](https://github.com/openai/codex/releases/tag/rust-v0.177.0) 공식 릴리스. 아래 기능은 Codex CLI·TUI 및 연결 서비스의 변경사항이다. Unity CLI/Unity Editor의 버전이나 프로젝트 검증 결과와 혼동하지 않는다.
-
-#### 3.4.1. 승인 요청 대상과 기존 TemplateMD 설정 (0.176.0)
-
-- 0.176.0부터 **승인 요청의 기본 처리 대상은 사용자 직접 검토**이다. 자동 검토를 계속 선택하려면 `approvals_reviewer` 설정을 명시적으로 확인한다. 현재 이 템플릿의 `.codex/config.toml`에는 `approval_policy = "on-request"` 및 `approvals_reviewer = "auto_review"`가 이미 명시되어 있으므로 **0.177.0 호환성만을 이유로 임의 변경하거나 삭제하지 않는다.**
-- 자동 검토 설정이 존재한다는 사실만으로 현재 실행 중인 세션·IDE 확장·Cloud 환경에 동일하게 적용된다고 단정하지 않는다. 새로운 세션에서 `/status` 또는 `/debug-config` 등 설치본이 제공하는 실제 상태 확인 기능으로 **설정 계층, 실제 승인 담당 및 Sandbox 적용값**을 확인한다.
-- 사용자 직접 승인·자동 검토·도구별 권한 및 조직 정책은 서로 다른 제어 계층이다. 자동 검토가 켜져 있어도 파괴적 변경, 다른 프로젝트 변경, 보안 우회, 사용자 승인 범위 밖의 작업을 자동 허용하지 않는다. `AGENTS.md`의 권한 규칙과 `GIT.md`의 Stage·Commit·Push 안전 기준을 유지한다.
-- 0.176.0의 선택적 `config_tools` 기능은 활성화된 환경에서 **추론 강도·서브에이전트 제한**을 세션별로 수정하거나 기본값으로 저장할 수 있다. 실제 기능 활성화 여부를 확인하고, 모델 제안만으로 저장된 사용자 설정이나 권한을 변경하지 않는다. 기존 3.3절의 `-c` / `--config` 제한을 우회하는 용도로 간주하지 않는다.
-
-#### 3.4.2. `codex exec --json` 출력과 Harness 파서 (0.176.0)
-
-- `codex exec --json`의 JSONL 출력에 **메시지 진행 단계(message phases)** 및 **하위 에이전트 생성(subagent creation)** 이벤트가 추가됐다. 이전 이벤트 집합만 허용한 Harness·CI·PowerShell 파서는 신규 이벤트의 존재를 이유로 전체 실행을 무조건 실패시키지 않는다.
-- JSONL은 **한 줄에 JSON 객체 하나**인 스트림으로 취급한다. 각 이벤트의 `type`·데이터 구조는 실제 설치본의 출력과 공식 문서를 기준으로 확인한다. 새 이벤트나 선택 필드가 나타나면 가능한 범위에서 안전하게 처리하며, 알 수 없는 이벤트는 민감정보를 제외해 기록하고 이후 검토 대상으로 분류한다. **모든 이벤트에 특정 필드가 있다고 가정하거나 출력 문자열만으로 파싱하지 않는다.**
-- **작업 실행 성공**, **서브에이전트 생성**, **최종 답변 출력**, **Unity 컴파일/테스트 통과**는 서로 다른 상태다. 종료 코드와 명시적 작업 결과, 필요 시 `BUILD.md`에 따른 Unity 테스트를 각각 검증한다. 비대화형 승인·인증 실패나 Git 리뷰 대상 확인 실패(0.176.0의 `codex exec review` 종료 오류 포함)를 종료 코드와 오류 로그로 구분한다.
-- 자동화 로그에는 인증 토큰, MCP 자격증명, 사용자 입력, 프로젝트 비밀정보 및 민감한 경로를 평문으로 수집하지 않는다. 로그 보관·공유·Git 추적은 기존 보안 정책에 따른다.
-
-#### 3.4.3. Cloud Plugin·MCP·Windows 환경 (0.176.0~0.177.0)
-
-- 0.177.0의 `/plugins`는 **Cloud에서 설치된 ChatGPT Plugin을 검색·자동완성하여 멘션**할 수 있는 기능이다. 터미널의 `codex plugin` 계열이나 Unity CLI의 `unity plugin` 계열과 구분한다. Cloud에 Plugin이 보이는 사실만으로 로컬 Windows/Unity Editor Plugin 설치, Skill 활성화, MCP 연결 또는 권한 승인까지 완료됐다고 판단하지 않는다.
-- 0.176.0부터 HTTP·stdio discovery를 거부하는 일부 구형 MCP 서버 연결과 Windows의 깊은 저장소 경로에서 Plugin 설치를 개선했다. 실제 실패 증상이 있으면 `codex mcp list`, `codex plugin list`, 공식 진단 로그 및 해당 도구의 설치 상태를 확인한다. 문제 재현 없이 무조건 재등록·재설치하지 않는다.
-- 0.177.0에서는 느린 환경의 **프로젝트 지침 로딩에 최대 5분**을 허용하도록 개선했다. 이는 모든 외부 Plugin/Unity MCP 연결이 5분 안에 성공한다는 보장이 아니며, 지침 로딩이 됐다는 사실만으로 Unity 작업 검증이 끝난 것이 아니다.
-
-#### 3.4.4. Hook·Worker Sandbox·관측 신호 (0.177.0)
-
-- 0.177.0에서 **Hook 제어 셸·패치 인수가 모델 메타데이터로 유출되는 문제**가 수정되고, Worker 재개 시 Workspace 메타데이터에 대한 Sandbox 보호가 유지되도록 개선됐다. Hook이 등록되었거나 Worker가 재개됐다는 사실을 권한 승격 또는 자동 테스트 성공으로 판단하지 않는다.
-- **관리형 OpenTelemetry Gateway**를 통한 로그·메트릭·Trace 내보내기가 추가됐다. 기존 인증 활용은 실제 관리형 Gateway 및 조직 정책이 허용되는 경우에 한정된다. 수집 대상과 전송 범위, 자격증명·민감정보 처리, 보존 정책 및 비용을 확인하지 않고 이 템플릿의 `config.toml`에 exporter를 자동 추가하거나 활성화하지 않는다.
-- 대화·사이드 채팅·Command Center 간 전환, Ctrl/Vim 입력 및 Worker 복구 안정성이 향상되더라도 **세션·MCP 연결·Unity Editor 검증 상태가 완전히 복원된다고 가정하지 않는다.** 필요한 경우 해당 프로젝트의 현재 상태만 읽기 전용으로 재확인한다.
-
-읽기 전용 호환성 점검 명령 예시(실제 자동화 실행·환경 설정 변경은 포함하지 않음):
-
-```powershell
-codex --version
-codex --help
-codex exec --help
-codex features list
-codex mcp list
-codex plugin list
-```
-
-관련 공식 근거: [0.176.0 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.176.0) · [0.177.0 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.177.0). 이 문서 추가는 사용자 Windows PC의 CLI 업데이트, Cloud 인증 확인, MCP 연결 및 Unity Editor 테스트 실행을 의미하지 않는다.
+- Unity CLI·MCP·Pipeline·Editor의 조회·설치·연결 및 컴파일·테스트 검증은 이 문서의 4~8절을 따른다.
+- Codex CLI 자체의 업데이트·설정·승인·Sandbox·JSONL·Plugin·Hook·관측은 [CODEX_TOOLING.md](CODEX_TOOLING.md)의 해당 기능 절만 읽는다. 두 도구에 걸친 오류가 있는 경우에만 두 문서를 함께 사용한다.
+- Unity 작업을 위한 진단을 수행한다는 이유만으로 Codex CLI를 자체 업데이트하거나 Codex Plugin·Hook을 설치·실행하지 않는다.
 
 ## 4. Unity CLI 최신 확인 및 업데이트
 
@@ -197,7 +118,7 @@ unity skill sync --help
 - `unity skill sync codex`는 해당 Codex용 Skill을 동기화하는 **별도 설정 변경 명령**이다. 사용자 요청·승인이 있으면 기존 Plugin/Skill 중복 여부와 변경 대상을 검토한 뒤 실행한다. 단, CLI 1.1.0의 Pipeline 설치·업그레이드에 동반되는 `unity-pipeline` Skill 갱신은 6절의 예외로 구분한다.
 - 도움말에 명령이 없는 오래된 CLI는 공식 설치 안내를 확인하여 갱신하고, 변경된 명령 체계에 맞춰 이후 절차를 수행한다.
 
-### 4.1. Unity CLI 1.3.0 Skill 전환 및 안전 진단
+### 4.1. Plugin·Skill 호환성 관리
 
 - **버전별 조회:** `unity --version`과 `unity skill list --help`로 지원 여부를 먼저 확인한다. CLI 1.3.0 이상에서는 `unity skill list --format json`에서 설치별 `version`(Unity-Technologies/skills 커밋 또는 CLI 버전), `modified`(사용자 변경 여부), `current`(현재 CLI 설치본 기준 최신 여부), `behind`(뒤처진 릴리스 추정치)를 확인한다. JSON 응답의 필드나 구조가 불명확하면 '확인 불가'로 기록한다. 조회 성공은 해당 Codex/IDE 클라이언트에서 Skill이 활성화되었다는 의미가 아니다.
 - **폐기·변경된 이름:** `ui`, `ui-imgui`, `ui-ugui`, `ui-uitk`의 새 설치는 `create-ui`로 통합된다. `2d-pixel-perfect`→`configure-2d-pixel-perfect`, `asset-transformer-toolkit`→`import-and-optimize-cad-models`, `audio-setup-mixers`→`route-audio-to-mixer-groups`로 이름이 바뀌었다. 구 이름을 `--skill`에 지정하면 실패하고 대체 이름이 표시될 수 있다.
@@ -205,7 +126,7 @@ unity skill sync --help
 - **신규 Skill:** `instrument-game-telemetry`, `create-ui`, `light-scene`, `transform-cli`을 설치 대상으로 추가한다. 필요한 것만 사용하며 설치 여부와 클라이언트 인식 상태를 구별한다.
 - **Plugin 명령:** CLI 1.3.0의 `unity plugin update`는 `unity plugin upgrade`와 동일한 동작의 별칭이다. 의존 Plugin, 라이선스, 프로젝트/전역 변경 범위를 확인하고 승인 정책을 그대로 적용한다.
 
-### 4.2. Plugin·Skill 미리보기와 결과 판정
+### 4.2. Plugin·Skill 설치·갱신 승인 및 결과 판정
 
 설치된 CLI의 도움말에서 명령과 옵션을 확인하고, `--dry-run`이 지원되면 갱신 예정 상태를 조회한다.
 
@@ -399,30 +320,28 @@ unity command editor dialog --project-path "$UnityProjectRoot"
 
 ## 9. AGENTS.md 및 상세 문서와의 관계
 
+- Codex CLI 자체의 승인·Sandbox·JSONL·Cloud·Hook 정책은 [CODEX_TOOLING.md](CODEX_TOOLING.md)에서 관리하며 이 문서에는 상세 규칙을 중복 작성하지 않는다.
 - AGENTS.md의 2절 문서 표와 4.1절이 이 문서의 적용 시점을 안내한다. 점검 명령은 이 문서에서 관리하여 중복을 줄인다.
 - 세션 최초 1회, 이후 연결 오류 또는 명시적 요청 시에만 재점검한다는 조건은 두 문서에서 동일하게 유지한다.
 - READ.md는 이 문서의 역할과 읽는 시점을 안내한다. 적용 조건 변경 시 AGENTS.md·READ.md의 요약도 함께 맞춘다.
 - 도구 점검은 빌드·테스트 전체 실행이나 배포 요청을 뜻하지 않는다. 실제 검증 범위는 요청과 BUILD.md 등 해당 상세 문서에 따른다.
 - 파일 형식과 변경 보존은 FILE.md, 기록 여부는 HISTORY.md, stage·commit·push는 GIT.md를 따른다. 이 문서에 별도의 Git·이력 정책을 만들지 않는다.
 
-## 10. 공식 근거와 유지보수
+## 10. 호환성 기준 · 공식 자료
 
-- 2026-11-26에 사용자가 제공한 `unity changelog --target 1.1.0`의 내용을 기반으로 Pipeline·Skill 동반 관리, Editor 오류, 빌드 변경사항을 반영했다. 이 항목은 릴리스 노트 검토 결과이며 실제 Windows CLI·Editor 실행 검증은 아니다. 2026-11-18의 1.0.1 확인 이력은 이전 문서에 반영되어 있다.
-- 2026-12-03에 사용자가 제공한 `unity changelog --target 1.2.0` 원문을 기준으로 `preflight`, 폐기 예정 경고, 명령 목록·Plugin 확장, CI/Automation 오류 처리 변경을 반영했다. 실제 Windows CLI 1.2.0·Editor 연결 실행 검증을 완료했다는 뜻은 아니다.
+**실행 정책은 각 기능 절에서 관리**한다. 버전 번호는 최소 도입·변경 기준이 필요한 경우에만 표로 유지하고, 새 릴리스가 출시됐다는 이유만으로 버전 전용 절을 추가하지 않는다.
 
-- 2026-12-04에 사용자가 제공한 `unity changelog --target 1.3.0`을 기준으로 Skill 이름 변경, `skill list` 버전·수정 상태, Cloud Build 사전 검증, Unity 7.0 Editor JSON, 프록시·Doctor·CI 동작을 반영했다. 실제 사용자 Windows CLI·Editor 연동 검증을 수행한 것은 아니다.
+| 기능 | 최소 확인 버전 | 적용 원칙 |
+|---|---|---|
+| Pipeline 설치·업그레이드에 Skill 동반 갱신 | Unity CLI 1.1.0부터 | 승인 범위·사용자 수정 Skill 보존 |
+| `unity preflight` 및 명령 목록 스키마 확장 | Unity CLI 1.2.0부터 | 실제 상태·종료 코드·`data.schemaVersion`을 확인 |
+| `unity skill list --format json` 상태 필드 | Unity CLI 1.3.0부터 | `version`/`modified`/`current`/`behind`가 존재할 때만 사용 |
+| Skill 이름 변경·Cloud Build 사전 검증 | Unity CLI 1.3.0부터 | 폐기 이름의 자동 교체·검증 우회 금지 |
+| 일부 Editor JSON 응답 구조 변경 | Unity CLI 1.3.0 / 지원되는 Unity 7 Editor | 래핑 응답과 직접 `data` 응답을 구분 |
 
-- 2026-12-10에 [Codex CLI 0.175.0 공식 릴리스](https://github.com/openai/codex/releases/tag/rust-v0.175.0)와 관련 PR을 기준으로 제거된 Cloud/Apply 명령, `-c`/`--config` 레거시 키 제한, `exec --cloud` 비대화형 Cloud 실행, `/diff` 범위 확장, Plugin Hook 승인 규칙을 3.3절에 반영했다. 실제 Windows Codex CLI 실행·Cloud 계정·Unity Editor 검증을 완료했다는 의미는 아니다.
-
-- 2026-12-11에 OpenAI Codex CLI 0.176.0·0.177.0 공식 릴리스 노트에 따라 **사용자 직접 승인 기본값, 명시적 `approvals_reviewer`, `exec --json` 메시지 단계·하위 에이전트 이벤트, 조건부 `config_tools`, Cloud `/plugins`, Hook/Sandbox 보호, 관리형 OpenTelemetry Gateway 및 프로젝트 지침 로딩 변경**을 3.4절에 반영했다. 자동화 스크립트·config.toml 설정·실제 Codex 설치본을 변경하거나 Windows/Unity 실행 테스트를 수행한 것은 아니다.
-
-검토 기준 버전은 문서 작성 당시의 명령어 검증 이력이며, 실제 작업 시 사용할 CLI 버전을 고정하거나 자동 업데이트를 제한하지 않는다.
-
-Unity CLI의 명령어와 옵션은 버전 업데이트에 따라 변경될 수 있다.
-
-실제 명령 실행 전에는 설치된 Unity CLI의 `--help` 출력을 우선 확인하고, 공식 명령어 레퍼런스와 릴리스 노트를 참고한다.
-
-특히 기존 명령어가 제거되거나 이름이 변경된 경우 공식 릴리스 노트의 변경 사항을 확인하여 이 문서를 갱신한다.
+- **새 버전 반영:** 명령, 출력 스키마, 권한 또는 검증 방식이 바뀌었을 때 관련 기능 절만 수정하고, 최소 지원 기준의 변경만 표에 반영한다.
+- **단순 버그 수정:** 실행 정책에 영향이 없으면 새 절을 만들지 않는다. 상세 변경 이력은 [Unity CLI 명령어 HTML](../Unity_CLI_명령어_가이드.html)과 공식 릴리스 노트를 확인한다.
+- 실제 `unity --version`과 지원하는 `--help`, 프로젝트·Editor·Pipeline의 호환성을 따로 확인한다. 문서 수정 자체를 실행·설치·빌드·테스트 성공으로 기록하지 않는다.
 
 **공식 참고 문서**
 
