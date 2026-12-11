@@ -24,9 +24,9 @@ Unity + Codex development rules and CLI integration templates
 ## Codex CLI 명령어 가이드
 
 - [Codex CLI 명령어 가이드 (HTML)](Codex_CLI_명령어_가이드.html): **Codex CLI 0.177.0 기준(0.176.0 포함)**. 기존 0.175.0 Cloud/Apply 명령 폐기 및 `-c` 설정 제한을 보존하면서, 승인 기본값, `codex exec --json` 이벤트, Cloud `/plugins`, 관리형 OpenTelemetry 및 Hook·Sandbox 개선을 추가했습니다. 검색·복사 및 Unity/Windows 예제 제공 (2026-12-11 검토).
-- [Codex CLI 호환성 및 도구 정책](MD/UNITY_TOOLING.md): **3.3절**(0.175.0 이전 명령 폐기)과 **3.4절**(0.176.0~0.177.0 승인·JSONL·Plugin·보안·관측). 기존 `.codex/config.toml`의 `approvals_reviewer = "auto_review"` 및 업데이트 BAT/PS1은 변경하지 않았습니다.
+- [Codex CLI 운영 규칙](MD/CODEX_TOOLING.md): **승인·설정·Sandbox·Cloud·JSONL·Plugin·Hook·관측**을 기능별로 관리하고 9절 호환성 표에는 최소 변경 버전만 기록합니다. 기존 `.codex/config.toml`의 `approvals_reviewer = "auto_review"` 및 업데이트 BAT/PS1은 변경하지 않았습니다.
 
-## Unity CLI 1.3.0 호환성
+## Unity CLI · MCP · Pipeline 관리
 
 - [Unity 도구 규칙](MD/UNITY_TOOLING.md): 1.3.0의 Skill 이름 변경과 `unity skill list --format json` 상태 정보, Cloud Build 사전 검증, Unity 7 JSON 응답 구조, CI 및 네트워크 오류 처리.
 - [UnityCodexSetup 실행 및 진단](Batch/UnityCodexSetup_README.md): 설치된 CLI가 1.3.0 이상이면 Skill별 `version`/`modified`/`current`/`behind`를 읽기 전용으로 점검합니다. 기존 사용자 편집 Skill을 자동 삭제하거나 다시 설치하지 않습니다.
