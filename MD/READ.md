@@ -35,13 +35,14 @@
 | [GIT.md](GIT.md) | 기존 변경 보존과 Git 전달 조건 | Git 저장소의 파일 변경 및 Git 작업 시 |
 | `VALIDATION.md` (선택적·미포함) | 프로젝트별 Harness 통합 검증 지침 | 실제 프로젝트에 검증 문서·실행기가 존재하고 사용자가 해당 검증을 요청한 경우에만 |
 | [UNITY_TOOLING.md](UNITY_TOOLING.md) | CLI·MCP·Pipeline의 설치·최신 상태·연결 관리 | 세션의 첫 실제 Unity 작업; 이후 연결 오류 또는 직접 점검 요청 시 |
+| [CODEX_TOOLING.md](CODEX_TOOLING.md) | Codex CLI·설정·승인·Sandbox·JSONL·Plugin·Hook·Cloud·관측 관리 | Codex CLI 유지보수·오류·자동화 변경 또는 직접 점검 요청 시; Unity 첫 작업만으로는 로드하지 않음 |
 | 관련 `SKILL.md` | 전문 기능의 작업 절차 | 해당 기능을 구현하거나 점검할 때 |
 
 `VALIDATION.md`, `Batch/Validate.ps1` 및 관련 Manifest는 이 템플릿에 포함되지 않는다. 실제 프로젝트에 해당 파일이 모두 준비된 경우에만 관련 검증 절차를 읽고 적용한다. 없다면 필수 검증이 있다고 가정하거나 파일을 임의 생성하지 않으며, `AGENTS.md` 7절과 기존 검증 규칙을 따른다.
 
 이 폴더 안의 Markdown 링크는 현재 문서 위치 기준이다. 본문과 명령 예시의 `Assets/`, `Packages/`, `ProjectSettings/`, `Tests/`, `History/` 및 설정 파일 경로는 별도 표시가 없으면 프로젝트 루트 기준이며, `MD/`를 작업 디렉터리로 사용한다는 뜻이 아니다.
 
-읽는 순서는 문서 간 우선순위가 아니다. 프로젝트 고유의 기술·설계 선택은 `PROJECT_RULES.md`가 담당하지만, 파일 형식은 `FILE.md`, 작업 기록은 `HISTORY.md`, Git 처리는 `GIT.md`, 에셋 참조 보존은 `UNITY_ASSET_RULES.md`, Unity 도구·승인은 `UNITY_TOOLING.md`가 담당한다. 프로젝트별 규칙으로 공통 안전·권한 기준을 덮어쓰지 않는다. 다른 문서에서는 해당 절차를 중복 정의하지 않는다.
+읽는 순서는 문서 간 우선순위가 아니다. 프로젝트 고유의 기술·설계 선택은 `PROJECT_RULES.md`가 담당하지만, 파일 형식은 `FILE.md`, 작업 기록은 `HISTORY.md`, Git 처리는 `GIT.md`, 에셋 참조 보존은 `UNITY_ASSET_RULES.md`, Unity CLI·MCP·Pipeline·Editor 운영은 `UNITY_TOOLING.md`, Codex CLI 자체의 승인·Sandbox·JSONL·Plugin·Hook은 `CODEX_TOOLING.md`가 담당한다. 프로젝트별 규칙으로 공통 안전·권한 기준을 덮어쓰지 않는다. 다른 문서에서는 해당 절차를 중복 정의하지 않는다.
 
 ---
 
@@ -61,9 +62,10 @@
 | 코드나 파일 변경 없는 분석·설명 | 분석 대상에 해당하는 규칙 |
 | 작업 이력 작성 | `HISTORY.md`, `FILE.md` |
 | Unity CLI·MCP·Pipeline 점검·설치·업데이트 | `UNITY_TOOLING.md`; 실제 파일 변경 시 해당 상세 규칙 |
+| Codex CLI 설정·업데이트·승인·JSONL·Plugin·Hook | `CODEX_TOOLING.md`; Unity Editor 연결까지 필요한 경우에만 `UNITY_TOOLING.md` 추가 |
 | commit·push | `GIT.md` 및 기록 대상인 경우 `HISTORY.md` |
 
-세션의 첫 실제 Unity 구현·수정·실행·검증 작업에서는 `UNITY_TOOLING.md`에 따라 한 번 점검한다. 같은 세션의 후속 요청·프로젝트 전환만으로 전체 점검을 반복하지 않고 연결 오류나 사용자 직접 요청 때만 관련 범위를 재점검한다. resume은 기존 점검 기록을 유지한다. 문서 편집·설명만으로 점검·업데이트를 실행하지 않는다. 작업 대상과 필요한 버전·API 확인은 이 주기와 별개로 수행한다.
+세션의 첫 실제 Unity 구현·수정·실행·검증 작업에서는 `UNITY_TOOLING.md`에 따라 한 번 점검한다. Codex CLI 자체 설정·유지보수·자동화에 관한 요청에서만 `CODEX_TOOLING.md`를 확인한다. 같은 세션의 후속 요청·프로젝트 전환만으로 전체 점검을 반복하지 않고 연결 오류나 사용자 직접 요청 때만 관련 범위를 재점검한다. resume은 기존 점검 기록을 유지한다. 문서 편집·설명만으로 점검·업데이트를 실행하지 않는다. 작업 대상과 필요한 버전·API 확인은 이 주기와 별개로 수행한다.
 
 실제 프로젝트 파일이 변경되면 작업 유형에 관계없이 `HISTORY.md`와 `GIT.md`의 적용 조건을 확인한다. 파일 변경 없는 읽기 전용 작업의 예외도 각 담당 문서를 따른다.
 
@@ -112,6 +114,7 @@ Unity 작업에서는 필요한 항목만 다음 파일과 실제 Editor 설정�
 
 - 규칙이 변경되면 해당 주제를 담당하는 문서를 먼저 수정한다.
 - 다른 문서에는 요약과 링크를 두고 세부 규칙의 중복을 줄인다.
+- Unity와 Codex CLI는 기능별 정책 문서에서 관리하며, 버전별 상세 이력을 추가 절로 계속 누적하지 않는다.
 - 새 규칙 문서를 도입할 때는 이 문서와 `AGENTS.md`의 문서 목록 갱신이 작업 범위에 포함되는지 확인한다.
 - 같은 폴더의 문서는 상대 경로로 연결하며 파일 이름의 대소문자를 맞춘다.
 - 프로젝트에서 확인한 사실과 권장 예시를 명확히 구분한다.
