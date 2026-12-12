@@ -19,7 +19,7 @@
 | 자료 | 바로가기 | 내용 |
 |---|---|---|
 | Codex 기본 설정 | [`.codex/config.toml`](.codex/config.toml) | 기존 설정 원본. PC 전용 경로·Plugin·승인 설정이 포함될 수 있으므로 적용 전 검토 |
-| Codex CLI 명령어 가이드 | **[Codex CLI HTML](Codex_CLI_명령어_가이드.html)** | 명령어·TUI·Cloud·설정·버전별 변경, 검색·복사 (0.177.0 검토 기준) |
+| Codex CLI 명령어 가이드 | **[Codex CLI HTML](Codex_CLI_명령어_가이드.html)** | 명령어·TUI·Cloud·설정·버전별 변경, 검색·복사 (0.177.1 검토 기준; 설치 요구 아님) |
 | Unity CLI 명령어 가이드 | **[Unity CLI HTML](Unity_CLI_명령어_가이드.html)** | Unity CLI·Skill·MCP·Pipeline·Cloud Build·종료 코드, 검색·복사 (1.3.0 검토 기준) |
 | 프로젝트 규칙 | [AGENTS.md](AGENTS.md) · [MD/READ.md](MD/READ.md) | 기존 `AGENTS.md`와 `MD/`의 규칙 11개를 원본 경로로 제공 |
 | Codex 운영 규칙 | [MD/CODEX_TOOLING.md](MD/CODEX_TOOLING.md) | Codex CLI 승인·설정·Sandbox·JSONL·Plugin·Hook·관측 |
