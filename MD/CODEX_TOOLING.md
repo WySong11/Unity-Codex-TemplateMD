@@ -39,6 +39,8 @@ Windows용 [CodexCLIUpdate.bat](../Batch/CodexCLIUpdate.bat)는 **더블클릭 �
 - **`-c` / `--config` 제한:** 0.175.0부터 두 옵션은 **폐기 예정(deprecated)**이며 허용된 *레거시 설정 키*로만 제한된다. 허용되지 않은 키는 `--strict-config`를 사용하지 않아도 오류가 날 수 있다(일부 app-server 경로는 별도 처리). 새로운 설정이나 범용 TOML 덮어쓰기를 `-c KEY=VALUE`에 의존하지 않는다. 옵션으로 제공되는 값은 해당 전용 플래그를 사용하고, 지속 설정은 사용자/프로젝트의 `config.toml`을 **현재 내용·우선순위·적용 경로 확인 후** 변경한다. **대문자 `-C`(작업 디렉터리 지정)는 소문자 `-c`와 서로 다른 옵션**이다. 기존 `-c` 명령을 무조건 실패나 무조건 지원으로 판정하지 말고, 실제 허용 키와 종료 코드를 확인한다.
 
 - 대문자 `-C`는 작업 디렉터리 지정이며 소문자 `-c`와 서로 다른 옵션이다. 허용된 설정 키는 실제 설치본 도움말로 확인한다.
+- **모델 선택·제공업체 기능:** Codex의 *번들 모델 카탈로그 기본값*은 사용자/프로젝트의 명시적 `model` 설정과 다르다. 현재 템플릿은 `model = "gpt-6.2-sol"` 및 `model_reasoning_effort = "high"`를 명시하므로 신규 모델이 기본으로 추가됐다는 이유만으로 모델·추론 강도·승인·Sandbox 설정을 자동 전환하지 않는다. 실제 CLI 빌드·계정 권한·모델 목록·선택한 제공업체의 지원 기능을 확인한 뒤 사용자가 요청한 범위에서만 변경한다.
+- **Bedrock·Vertex AI 모델 제약:** GPT-6.3 Astra는 번들 카탈로그에서 텍스트·이미지·오디오 입력을 표시할 수 있지만 Bedrock·Vertex AI에서는 **텍스트·이미지 입력만** 지원한다. 두 제공업체는 **Persistent 추론 옵션을 지원하지 않으며**, Vertex AI는 **Fast 속도 티어도 지원하지 않는다**. 모델의 이름만 보고 모달리티·추론·서비스 티어 호환성을 단정하거나 지원하지 않는 옵션을 강제하지 않는다.
 
 ## 4. 명령·Cloud 작업
 
@@ -99,6 +101,8 @@ Windows용 [CodexCLIUpdate.bat](../Batch/CodexCLIUpdate.bat)는 **더블클릭 �
 | 선택적 `config_tools`·구형 MCP·Windows 경로 개선 | 0.176.0 | 지원 확인 후 적용; 무단 설정 변경·재설치 금지 |
 | Cloud `/plugins`·관리형 OpenTelemetry Gateway | 0.177.0 | Cloud 기능 구분·관측 기본 비활성 |
 | Hook 메타데이터·Worker Sandbox·지침 로딩 개선 | 0.177.0 | 기존 보안 경계 유지, 오류 시 확인 |
+| GPT-6.3 Astra 번들 기본 모델·Bedrock/Vertex 지원 | 0.177.3 | 명시적 `model` 설정 보존, 권한·지원 모달리티 확인 |
+| Bedrock/Vertex Persistent 및 Vertex Fast 옵션 제한 | 0.177.3 | 지원하지 않는 제공업체 옵션 자동 필터링; 설정 강제 금지 |
 
 **유지보수 원칙:** 실제 동작이 변경되면 **관련 기능 절만** 고친다. 폐기 명령·최소 지원 버전은 위 표에서 갱신한다. 단순 UI 개선·버그 수정은 실행 정책에 영향이 없으면 이 문서에 누적하지 않는다.
 
@@ -114,7 +118,7 @@ codex plugin list
 codex features list
 ```
 
-- [Codex CLI 공식 저장소](https://github.com/openai/codex) · [Stable 릴리스](https://github.com/openai/codex/releases/latest)
+- [Codex CLI 공식 저장소](https://github.com/openai/codex) · [Stable 릴리스](https://github.com/openai/codex/releases/latest) · [0.177.3 모델·제공업체 변경](https://github.com/openai/codex/releases/tag/rust-v0.177.3)
 - [명령어 HTML 및 버전별 변경 이력](../Codex_CLI_명령어_가이드.html)
 - [Windows 업데이트 도구 사용 설명서](../Batch/CodexCLIUpdate_README.md) · [Unity CLI/Editor 관리](UNITY_TOOLING.md)
 

@@ -19,10 +19,10 @@
 | 자료 | 바로가기 | 내용 |
 |---|---|---|
 | Codex 기본 설정 | [`.codex/config.toml`](.codex/config.toml) | 기존 설정 원본. PC 전용 경로·Plugin·승인 설정이 포함될 수 있으므로 적용 전 검토 |
-| Codex CLI 명령어 가이드 | **[Codex CLI HTML](Codex_CLI_명령어_가이드.html)** | 명령어·TUI·Cloud·설정·버전별 변경, 검색·복사. **0.177.1 패치**: 오디오 컨텍스트 계산·안전 버퍼링 UI·Linux musl CPU 호환성 개선. CLI 명령·설정 규칙은 0.177.0과 동일하며 2026-12-12 확인 당시 최신 Stable은 0.177.3. |
+| Codex CLI 명령어 가이드 | **[Codex CLI HTML](Codex_CLI_명령어_가이드.html)** | 명령어·TUI·Cloud·설정·버전별 변경, 검색·복사. **0.177.3 Stable(2026-12-12 검토)**: GPT-6.3 Astra가 번들 카탈로그의 기본 모델로 추가되고 Amazon Bedrock·Google Vertex AI 지원 및 제공업체별 추론·속도 옵션 필터링을 개선했습니다. 0.177.1 오디오·버퍼링·Linux musl 패치 이력도 유지합니다. 기존 명시적 모델 설정은 변경하지 않았습니다. |
 | Unity CLI 명령어 가이드 | **[Unity CLI HTML](Unity_CLI_명령어_가이드.html)** | Unity CLI·Skill·MCP·Pipeline·Cloud Build·종료 코드, 검색·복사 (1.3.0 검토 기준) |
 | 프로젝트 규칙 | [AGENTS.md](AGENTS.md) · [MD/READ.md](MD/READ.md) | 기존 `AGENTS.md`와 `MD/`의 규칙 11개를 원본 경로로 제공 |
-| Codex 운영 규칙 | [MD/CODEX_TOOLING.md](MD/CODEX_TOOLING.md) | Codex CLI 승인·설정·Sandbox·JSONL·Plugin·Hook·관측 |
+| Codex 운영 규칙 | [MD/CODEX_TOOLING.md](MD/CODEX_TOOLING.md) | Codex CLI 승인·설정·Sandbox·JSONL·Plugin·Hook·관측·모델/제공업체 기능 제약 |
 | Unity 운영 규칙 | [MD/UNITY_TOOLING.md](MD/UNITY_TOOLING.md) | Unity CLI·MCP·Pipeline·Editor 연결·검증 |
 | 템플릿 상세 HTML | [파일별 사용 가이드](TemplateMD_파일별_사용_가이드.html) · [웹용 시작 페이지](index.html) | 프로젝트용 규칙을 복사·적용하는 기존 안내 |
 
